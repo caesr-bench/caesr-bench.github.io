@@ -732,7 +732,7 @@ function ranked(list,k){
   var prev=null,rank=0;s.forEach(function(a,i){var v=keyVal(a,k).toFixed(2);if(v!==prev){rank=i+1;prev=v}a._rank=rank});
   return s;
 }
-var ANIM={1:"anim/d1/index.html",2:"anim/d2/index.html",3:"anim/d3/index.html",4:"anim/d4/index.html"};          // task families whose animation exists; the others show a placeholder
+var ANIM={1:"anim/d1/index.html",2:"anim/d2/index.html",3:"anim/d3/index.html",4:"anim/d4/index.html",5:"anim/d5/index.html"};          // task families whose animation exists; the others show a placeholder
 var SHADE=[100,68,42];                       // three tints of a category colour for its three families
 function famShade(f){var c=CAT_COLOR[CAT_OF(f)],i=(f-1)%3;return{s:i?"color-mix(in srgb,"+c+" "+SHADE[i]+"%,#FFFFFF)":c,t:i===2?"var(--ink)":"#FFFFFF"}}
 function buildX(){
