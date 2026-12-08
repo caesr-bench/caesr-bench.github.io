@@ -64,7 +64,14 @@ html,body{margin:0;background:var(--bg)}
 .ctl .track i{display:block;height:6px;width:0;border-radius:3px;background:var(--c1)}
 </style>
 <style>
-/* 1 · input: drawings, schedule, reference images */
+/* 1 · input: first the specification of each task of the family, then the one of the example in full */
+.spc{width:216px}
+.spc .tile{width:216px;height:292px;border:1px solid var(--line);box-shadow:0 0 0 calc(var(--sel,0)*4px) var(--c),0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.spc .tile img{height:162px}
+.spc .tile img+img{height:130px}
+.spc b{display:block;margin-top:12px;text-align:center;font:600 20px var(--f-display);letter-spacing:-.01em;color:var(--ink-2)}
+.spc i{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:99px;background:var(--c);color:#fff;font:600 15px var(--f-display);font-style:normal;opacity:var(--sel,0)}
+/* drawings, schedule, reference images */
 .grp{height:414px}
 .grp .tag{display:block;height:20px;margin-bottom:10px}
 #g-draw{width:400px}
@@ -157,7 +164,12 @@ html,body{margin:0;background:var(--bg)}
   <div class="rail"></div>
   <div class="cap"></div>
 
-  <!-- 1 · input: the specification -->
+  <!-- 1 · input: the specification. Every task of the family has its own kind; one of them is the example -->
+  <div class="a spc"><div class="tile"><img src="assets/sp0a.webp" alt=""><img src="assets/sp0b.webp" alt=""></div><b>Rocky trail</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp1a.webp" alt=""><img src="assets/sp1b.webp" alt=""></div><i>Example</i><b>Workshop</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp2a.webp" alt=""><img src="assets/sp2b.webp" alt=""></div><b>Humanoid</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp3a.webp" alt=""><img src="assets/sp3b.webp" alt=""></div><b>Twirling dress</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp4a.webp" alt=""><img src="assets/sp4b.webp" alt=""></div><b>Galloping horse</b></div>
   <div class="a grp" id="g-draw">
     <span class="tag">Drawings</span>
     <div class="tile p"><img src="assets/plan.webp" alt=""></div>
@@ -427,7 +439,7 @@ window.D3_VIEWS={"size":[960,600],"targets":{"bookshelf":{"rect":[[173.1,86.1],[
 </script>
 <script>
 (function () {
-  var S1 = 0, S2 = 4.0, S3 = 12.2, S4 = 14.8, END = 26.6, OUT = END - 0.45;
+  var S1 = 0, S2 = 6.6, S3 = 14.8, S4 = 17.4, END = 29.2, OUT = END - 0.45;
   var SCORE = 98.4;             // leaderboard score on D3.2 of the agent whose submission is shown (mean of its two runs)
   var V = window.D3_VIEWS;
   var stage = document.getElementById("stage");
@@ -435,9 +447,9 @@ window.D3_VIEWS={"size":[960,600],"targets":{"bookshelf":{"rect":[[173.1,86.1],[
   A.rate = 0.8;                 // plays a little slower than the timeline below is written
 
   A.steps([
-    { t: S1, label: "Input", cap: "The agent gets drawings, a parts schedule and reference images." },
-    { t: S2, label: "Develop", cap: "It writes code that builds the room in Blender." },
-    { t: S3, label: "Submit", cap: "It submits the scene and a list of its parts." },
+    { t: S1, label: "Input", cap: "The agent gets a specification: drawings, dimensions, reference images." },
+    { t: S2, label: "Develop", cap: "It writes code that builds the scene in Blender." },
+    { t: S3, label: "Submit", cap: "It submits the Blender scene." },
     { t: S4, label: "Evaluate", cap: "The scene is checked against the specification." }
   ]);
 
@@ -446,13 +458,21 @@ window.D3_VIEWS={"size":[960,600],"targets":{"bookshelf":{"rect":[[173.1,86.1],[
   var K = 418 / 600, PX0 = VX - 480 * K, PY0 = PY - 300 * K;    // step 4: stage position of render pixel (0,0) and scale
 
   /* ---- 1 · the specification ---- */
+  // every task of the family comes with its own kind of specification; the workshop is picked as the example
+  var T0 = 2.6, EX = 1;
+  A.$(".spc").forEach(function (c, i) {
+    var x = 144 + 248 * i;
+    A.tw(c, -1, 0, { x: x, y: 392, o: 0, "--sel": 0 }).tw(c, 0.3 + 0.16 * i, 0.5, { y: 372, o: 1 });
+    if (i === EX) A.tw(c, 1.85, 0.3, { "--sel": 1 }).tw(c, T0 + 0.1, 0.35, { o: 0 });
+    else A.tw(c, 2.05, 0.4, { o: 0.3 }).tw(c, T0, 0.3, { o: 0 });
+  });
   var GY = 367, G = [["#g-draw", 244], ["#g-sched", 634], ["#g-ref", 1030]];
   G.forEach(function (g, i) {
-    A.tw(g[0], -1, 0, { x: g[1], y: GY + 20, o: 0 }).tw(g[0], 0.3 + 0.45 * i, 0.55, { y: GY, o: 1 })
+    A.tw(g[0], -1, 0, { x: g[1], y: GY + 20, o: 0 }).tw(g[0], T0 + 0.25 + 0.4 * i, 0.55, { y: GY, o: 1 })
      .tw(g[0], S2 + 0.25 + 0.05 * i, 0.7, { x: 478, y: 176, s: 0.08 }, "inout").tw(g[0], S2 + 0.65 + 0.05 * i, 0.3, { o: 0 });
   });
-  A.tw("#sched .r", -1, 0, { "--o": 0 }).tw("#sched .r", 1.0, 0.3, { "--o": 1 }, "out", 0.12);
-  A.tw("#sched .more", -1, 0, { "--o": 0 }).tw("#sched .more", 2.1, 0.35, { "--o": 1 });
+  A.tw("#sched .r", -1, 0, { "--o": 0 }).tw("#sched .r", T0 + 0.9, 0.3, { "--o": 1 }, "out", 0.12);
+  A.tw("#sched .more", -1, 0, { "--o": 0 }).tw("#sched .more", T0 + 2.0, 0.35, { "--o": 1 });
 
   /* ---- 2 · develop ---- */
   A.tw("#ed", -1, 0, { x: LX, y: PY, o: 0 }).tw("#ed", S2 + 0.15, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#ed", S3, 0.35, { o: 0 });
