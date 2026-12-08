@@ -137,33 +137,8 @@ section.block.alt{background:var(--sheet);border-block:1px solid var(--line)}
 .lede strong{color:var(--ink);font-weight:600}
 .note{font-size:13px;color:var(--faint);margin-top:14px}
 
-/* capability ladder: what each category supplies vs. what the agent builds */
-.ladder{display:grid;gap:8px;margin-top:44px}
-.lrow{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr)) 200px;gap:8px;align-items:stretch}
-.lhead>div{font-family:var(--f-display);font-weight:600;font-size:15px;padding:0 4px 6px;display:flex;flex-direction:column;justify-content:flex-end;letter-spacing:-.01em}
-.lhead small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--faint);margin-top:2px}
-.lname{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em;color:var(--c);display:flex;align-items:center;gap:10px}
-.lname::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c);flex:none}
-.lc{border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.4;min-height:66px;display:flex;flex-direction:column;gap:2px}
-.lc b{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
-.lc.build{background:var(--c);color:#FFFFFF;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 22%,transparent)}
-.lc.build b{color:#FFFFFF;opacity:.8}
-.lc.given{background:var(--soft);color:var(--ink-2);border:1px solid var(--line)}
-.lc.given b{color:var(--faint)}
-.lc.none{border:1px dashed var(--line);background:transparent}
-.lscore{font-size:13px;color:var(--muted);padding:10px 4px 10px 14px;border-left:1px solid var(--line);display:flex;align-items:center;line-height:1.4}
-@media (max-width:900px){
-  .lhead{display:none}
-  .lrow{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .lname{grid-column:1/-1}
-  .lc.none{display:none}
-  .lc::before{content:attr(data-col);font-family:var(--f-display);font-weight:600;font-size:13px;margin-bottom:2px}
-  .lscore{grid-column:1/-1;border-left:none;border-top:1px solid var(--line);padding:10px 0 0}
-}
-@media (max-width:420px){.lrow{grid-template-columns:1fr}}
-
 /* capabilities */
-.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:48px}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
 @media (max-width:1060px){.caps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.caps{grid-template-columns:1fr}}
 .cap{--c:var(--c1);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
@@ -172,41 +147,62 @@ section.block.alt{background:var(--sheet);border-block:1px solid var(--line)}
 .cap .q{font-family:var(--f-mono);font-size:11.5px;color:var(--c);letter-spacing:.02em}
 .cap h3{font-size:22px;font-weight:600;letter-spacing:-.025em}
 .cap p{font-size:14px;color:var(--muted)}
-.cap ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
-.cap li{display:flex;gap:10px;align-items:baseline}
-.cap li .rn{font-family:var(--f-mono);font-weight:500;color:var(--c);min-width:2.6em;font-size:12px}
-.cap .formula{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:auto;white-space:normal;overflow-wrap:anywhere}
-.cap .go{font-size:13px;font-weight:600;color:var(--c)}
-
-/* at a glance */
-.glance-wrap{margin-top:72px}
-.glance{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 24px 16px;display:grid}
-.grow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;min-height:88px;border-bottom:1px solid var(--line);--c:var(--c1)}
-.gname{font-family:var(--f-display);font-weight:600;font-size:17px;color:var(--c);letter-spacing:-.015em}
-.gname small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--faint);letter-spacing:0}
-.gtrack{position:relative;height:88px}
-.gtrack .ax{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--soft)}
-.gtrack .span{position:absolute;top:50%;height:6px;margin-top:-3px;background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:3px}
-.gtrack .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);border:2px solid var(--card);opacity:.6;cursor:pointer;transition:transform .15s,opacity .15s}
-.gtrack .dot:hover{transform:scale(1.35);opacity:1}
-.gtrack .dot.ext{opacity:1;width:14px;height:14px;margin:-7px 0 0 -7px}
-.gtrack .dot.pinned{opacity:1;box-shadow:0 0 0 3px var(--laurel)}
-.gl{position:absolute;font-size:12.5px;white-space:nowrap;color:var(--muted)}
-.gl b{font-family:var(--f-mono);font-weight:500;color:var(--ink);margin-left:6px}
-.gl.hi{top:8px;transform:translateX(-100%)}
-.gl.lo{bottom:8px}
-.gaxis{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;margin-top:6px}
-.gaxis div{position:relative;height:16px;font-family:var(--f-mono);font-size:11px;color:var(--faint)}
-.gaxis span{position:absolute;transform:translateX(-50%)}
-@media (max-width:640px){.grow,.gaxis{grid-template-columns:1fr;gap:0}.grow{padding-top:12px}.gaxis>div:first-child{display:none}.gl{font-size:11px}}
+.cap .go{font-size:13px;font-weight:600;color:var(--c);margin-top:auto}
 
 /* ---------- leaderboard ---------- */
 .lb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+
+/* results explorer: Overall, the four categories and the twelve task families; one of them is open at a time */
+.xnav{margin-top:28px;display:grid;gap:10px}
+.xnav button{font:inherit;text-align:left;cursor:pointer;min-width:0;transition:background .15s,border-color .15s,color .15s}
+.x-all{--c:var(--ink);padding:12px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.xcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:6px 10px}
+.xcol{--c:var(--c1);display:grid;grid-row:span 4;grid-template-rows:subgrid;min-width:0}
+.x-fam{align-items:center}
+.x-cat{padding:12px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:var(--card);color:var(--c);font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.x-fam{display:flex;gap:10px;align-items:baseline;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:14px}
+.x-fam .rn{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--c);min-width:2em;flex:none}
+.xnav button:hover{border-color:var(--c)}
+.xnav button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#FFFFFF}
+.xnav button[aria-pressed="true"] .rn{color:#FFFFFF}
+.xnav button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (max-width:900px){.xcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.x-cat{font-size:16px;padding:10px 12px}.x-fam{font-size:13px;padding:8px 10px;gap:6px}.x-fam .rn{min-width:1.6em;font-size:11px}}
+.xpanel{--c:var(--ink);margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.xhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 24px;flex-wrap:wrap;padding:20px 22px 16px}
+.xhead .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:500}
+.xhead h3{font-size:23px;font-weight:600;letter-spacing:-.025em;margin-top:2px}
+.xlegend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.xlegend span{display:inline-flex;align-items:center;gap:7px}
+.xlegend i{width:11px;height:11px;border-radius:3px;background:var(--s);flex:none}
+.xanim{container-type:inline-size;border-block:1px solid var(--line)}
+.xanim iframe,.xanim .soon{display:block;width:100%;height:calc(49.6875cqw + 48px);border:0}
+.xanim .soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--sheet) 0 14px,var(--card) 14px 28px);font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.xrows{padding:4px 14px 12px}
+.xr{display:grid;grid-template-columns:30px minmax(0,270px) minmax(0,1fr) 62px;gap:14px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}
+.xr:hover{background:#FAFBFC}
+.xr.pinned{background:color-mix(in srgb,var(--laurel) 11%,transparent)}
+.xr .r{font-family:var(--f-display);font-weight:600;font-size:16px;color:var(--faint);text-align:center}
+.xr .r.top{color:var(--laurel)}
+.xr .who{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;min-width:0}
+.xr .nm{font-weight:600;letter-spacing:-.01em}
+.xbar{display:flex;height:20px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.xbar span{flex:none;width:var(--w);background:var(--s);color:var(--t,#FFFFFF);font-family:var(--f-mono);font-size:11px;font-variant-numeric:tabular-nums;display:grid;place-items:center;overflow:hidden;white-space:nowrap;
+  transform-origin:left;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+.xbar span+span{box-shadow:inset 1px 0 0 rgba(255,255,255,.75)}
+.xr .v{font-family:var(--f-mono);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);line-height:1.2}
+.xr .v small{display:block;font-size:10.5px;font-weight:400;color:var(--faint)}
+.xfoot{padding:0 22px 20px}
+@media (max-width:720px){
+  .xr{grid-template-columns:26px minmax(0,1fr) auto;gap:6px 10px}
+  .xr .xbar{grid-column:1/-1;grid-row:2;height:14px}
+  .xbar span{font-size:0}
+  .xr .v small{display:inline;margin-left:6px}
+}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#FFFFFF}
-.board{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-weight:500;color:var(--muted);text-align:left;font-size:12px;letter-spacing:.02em;padding:13px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card)}
@@ -238,49 +234,7 @@ tr.pinned{background:color-mix(in srgb,var(--laurel) 10%,transparent)!important}
 .val b{display:block;font-weight:500;color:var(--ink)}
 .val small{color:var(--faint);font-size:10.5px}
 .val.best b{font-weight:700;color:var(--laurel)}
-td.mean .val b{font-size:15px;font-weight:600}
-th.use,td.use{background:#FAFBFC}
-th.use{border-left:1px solid var(--line)}
-td.use:nth-last-child(2){border-left:1px solid var(--line)}
-.ucell{display:grid;grid-template-columns:minmax(20px,28px) auto;gap:8px;align-items:center}
-.ucell .val b{display:inline}
-.ucell .val{min-width:0}
-.utrack{height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
-.utrack span{display:block;height:100%;background:var(--faint);border-radius:2px}
-.catdot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:6px}
 
-.heat td.h{text-align:center;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;padding:10px 4px;min-width:52px;background:color-mix(in srgb,var(--c) var(--p),#FFFFFF);color:var(--ink);border-left:2px solid var(--card)}
-.heat td.h.hi{color:#FFFFFF;font-weight:500}
-.heat td.h.best{box-shadow:inset 0 0 0 2px var(--laurel)}
-.heat th.fam{text-align:center;padding:8px 6px}
-.heat th.grp{text-align:center;color:var(--c);border-bottom:2px solid var(--c);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
-
-/* leaderboard without sideways scrolling: below 1080px each agent becomes a labeled block */
-@media (max-width:1080px){
-  .lb thead tr{display:flex;flex-wrap:wrap;gap:6px;padding:12px}
-  .lb thead tr.grp-row{display:none}
-  .lb thead th{display:block;padding:0;border:0;background:none}
-  .lb thead th.sr,.lb thead th.agh{display:none}
-  .lb thead th button{border:1px solid var(--line-strong);border-radius:999px;padding:4px 10px;font-size:12px}
-  .lb thead th[aria-sort] button{background:var(--ink);color:#FFFFFF;border-color:var(--ink)}
-  .lb tbody tr{display:flex;flex-wrap:wrap;align-items:stretch;padding:10px 8px 12px;border-top:1px solid var(--line)}
-  .lb tbody td{border:0;padding:6px 8px;min-width:0;background:none}
-  .lb td.rank{flex:0 0 40px;text-align:left;padding-left:8px}
-  .lb td.ag{flex:1 1 calc(100% - 40px)}
-  .lb .agent{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
-  .lb td[data-label]{flex:1 1 22%}
-  .lb td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lb td.use{border-left:0!important}
-  .lb .val{text-align:left}
-  .lb .cell{grid-template-columns:minmax(0,1fr) auto}
-  .heat.lb td.h{flex:1 1 15%;margin:2px;border-radius:6px;border:0;background:color-mix(in srgb,var(--c) var(--p),#FFFFFF);text-align:left;padding:6px 8px}
-  .heat.lb td.h::before{color:inherit;opacity:.8}
-}
-@media (max-width:560px){
-  .lb td[data-label]{flex-basis:40%}
-  .lb td.mean,.lb td.use{flex-basis:28%}
-  .heat.lb td.h{flex-basis:28%}
-}
 
 /* score vs cost */
 .sc-head{display:grid;gap:12px;margin-top:72px}
@@ -516,7 +470,7 @@ img{max-width:100%}
     <nav class="nav" aria-label="Sections">
       <a href="#overview" data-sec="overview">Overview</a>
       <a href="#leaderboard" data-sec="leaderboard">Leaderboard</a>
-      <a href="#compare" data-sec="compare">Compare</a>
+      <a href="#compare" data-sec="compare">Examples</a>
       <a href="#gallery" data-sec="gallery">Gallery</a>
       <a href="#cite" data-sec="cite">Cite</a>
     </nav>
@@ -582,47 +536,7 @@ img{max-width:100%}
   <div class="wrap">
     <div class="kicker">Motivation</div>
     <h2 class="h2">Four capabilities, each tested on its own.</h2>
-    <p class="lede">An executable scene replica is useful when it <strong>matches the target scene</strong>, <strong>responds to new inputs</strong> the way the target does, <strong>supports planning and control</strong>, and <strong>can be updated when the target changes</strong>. CAESR-Bench tests these four capabilities separately. Each category supplies what the earlier stages would have produced, so its score reflects only the part the agent builds.</p>
-
-    <div class="ladder" role="table" aria-label="What each category provides and what the agent builds">
-      <div class="lrow lhead" role="row">
-        <div role="columnheader"></div>
-        <div role="columnheader">Scene<small>geometry · appearance · motion</small></div>
-        <div role="columnheader">Dynamics<small>response to new inputs</small></div>
-        <div role="columnheader">Behavior<small>actions toward a goal</small></div>
-        <div role="columnheader">Change<small>what differs from the original</small></div>
-        <div role="columnheader">Scored on</div>
-      </div>
-      <div class="lrow" role="row" style="--c:var(--c1)">
-        <div class="lname" role="rowheader">Reconstruction</div>
-        <div class="lc build" role="cell" data-col="Scene"><b>Agent builds</b>from images, video or specifications</div>
-        <div class="lc none" role="cell"></div><div class="lc none" role="cell"></div><div class="lc none" role="cell"></div>
-        <div class="lscore" role="cell">Geometry, appearance, cameras and motion against the reference</div>
-      </div>
-      <div class="lrow" role="row" style="--c:var(--c2)">
-        <div class="lname" role="rowheader">Simulation</div>
-        <div class="lc given" role="cell" data-col="Scene"><b>Provided</b>geometry and mechanics</div>
-        <div class="lc build" role="cell" data-col="Dynamics"><b>Agent builds</b>a simulator from six demonstrations</div>
-        <div class="lc none" role="cell"></div><div class="lc none" role="cell"></div>
-        <div class="lscore" role="cell">Predicted responses under 12 unseen control programs</div>
-      </div>
-      <div class="lrow" role="row" style="--c:var(--c3)">
-        <div class="lname" role="rowheader">Control</div>
-        <div class="lc given" role="cell" data-col="Scene"><b>Provided</b>the scene</div>
-        <div class="lc given" role="cell" data-col="Dynamics"><b>Provided</b>a live or resettable simulator</div>
-        <div class="lc build" role="cell" data-col="Behavior"><b>Agent builds</b>actions, a sequence or a policy</div>
-        <div class="lc none" role="cell"></div>
-        <div class="lscore" role="cell">Goal completion, plus an efficiency bonus on full success</div>
-      </div>
-      <div class="lrow" role="row" style="--c:var(--c4)">
-        <div class="lname" role="rowheader">Diagnosis</div>
-        <div class="lc given" role="cell" data-col="Scene"><b>Provided</b>the scene</div>
-        <div class="lc given" role="cell" data-col="Dynamics"><b>Provided</b>source of the original simulator</div>
-        <div class="lc none" role="cell"></div>
-        <div class="lc build" role="cell" data-col="Change"><b>Agent builds</b>an updated simulator or a parameter estimator</div>
-        <div class="lscore" role="cell">Responses under unseen actions, or parameter accuracy</div>
-      </div>
-    </div>
+    <p class="lede">Each category supplies what the earlier ones would have produced, so its score reflects only the part the agent builds.</p>
 
     <div class="caps" id="caps"></div>
 
@@ -638,10 +552,6 @@ img{max-width:100%}
         <p class="lede">Each agent is a model in a command-line harness: Codex, Claude Code or Gemini CLI. All 1,560 runs use the <strong>high</strong> reasoning-effort setting.</p>
       </div>
       <div class="controls">
-        <div class="seg" role="group" aria-label="Leaderboard view">
-          <button type="button" id="v-cat" aria-pressed="true">Categories</button>
-          <button type="button" id="v-fam" aria-pressed="false">Task families</button>
-        </div>
         <div class="seg" role="group" aria-label="Model filter">
           <button type="button" data-open="all" aria-pressed="true">All</button>
           <button type="button" data-open="prop" aria-pressed="false">Proprietary</button>
@@ -649,13 +559,8 @@ img{max-width:100%}
         </div>
       </div>
     </div>
-    <div class="board"><div class="scroll" id="board"><p class="empty">Loading scores…</p></div></div>
-
-    <div class="glance-wrap">
-      <div class="kicker">Spread by category</div>
-      <h3 class="h3">Category averages of all 13 agents at high reasoning effort</h3>
-      <div class="glance" id="glance"><p class="empty">Loading scores…</p></div>
-    </div>
+    <div class="xnav" id="xnav"></div>
+    <div class="xpanel" id="xpanel"><p class="empty">Loading scores…</p></div>
 
     <div class="sc-head">
       <div>
@@ -673,9 +578,9 @@ img{max-width:100%}
 
 <section class="block cmp-block" id="compare">
   <div class="wrap">
-    <div class="kicker">Side by side</div>
-    <h2 class="h2">One task, thirteen agents.</h2>
-    <p class="lede">One task from each family. First what the agent is given, then what each of the 13 agents, all at high reasoning effort, produced on the same case, ordered by the score of that run.</p>
+    <div class="kicker">Examples</div>
+    <h2 class="h2">What the agents produce.</h2>
+    <p class="lede">One task from each family: the input, then the output of each of the 13 agents on the same case.</p>
     <div class="cmp-groups" id="cmp-tabs" role="group" aria-label="Task to compare"></div>
     <div class="cmp-stage">
       <div class="cmp-task" id="cmp-task"></div>
@@ -800,103 +705,80 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
     a.tokm=(a.tok[0]+a.tok[1]+a.tok[2]+a.tok[3])/4;});
   D.cats.forEach(function(c){c.families.forEach(function(f){f.cat=c.id;FAMS[f.id]=f})});
   D.tasks.forEach(function(t,i){t.i=i;t.cat=CAT_OF(t.fam)});
-  buildCaps();buildGlance();buildBoard();buildScatter();buildCompare();buildGallery();applyPin();
+  buildCaps();buildX();buildScatter();buildCompare();buildGallery();applyPin();
   routeHash();
-}).catch(function(){document.getElementById("board").innerHTML='<p class="empty">The score data could not be loaded. Reload the page to try again.</p>'});
+}).catch(function(){document.getElementById("xpanel").innerHTML='<p class="empty">The score data could not be loaded. Reload the page to try again.</p>'});
 
 /* ---------- capabilities ---------- */
 function buildCaps(){
   var el=document.getElementById("caps"),h="";
   D.cats.forEach(function(c){
     h+='<button type="button" class="cap" style="--c:'+CAT_COLOR[c.id]+'" data-cat="'+c.id+'">'+
-      '<div class="q">'+CAT_Q[c.id]+'</div><h3>'+c.name+'</h3><p>'+CAT_DESC[c.id]+'</p><ul>'+
-      c.families.map(function(f){return '<li><span class="rn">'+ROMAN[f.id]+'</span>'+f.name+'</li>'}).join("")+
-      '</ul><div class="formula">'+CAT_F[c.id]+'</div><span class="go">Browse 15 tasks →</span></button>';
+      '<div class="q">'+CAT_Q[c.id]+'</div><h3>'+c.name+'</h3><p>'+CAT_DESC[c.id]+'</p><span class="go">Results →</span></button>';
   });
   el.innerHTML=h;
   el.addEventListener("click",function(e){var b=e.target.closest(".cap");if(!b)return;
-    G.cat=b.dataset.cat;G.fam=null;renderGallery();document.getElementById("gallery").scrollIntoView();});
+    xSelect(b.dataset.cat);document.getElementById("xnav").scrollIntoView();});
 }
 
 /* ---------- leaderboard ---------- */
-var LB={view:"cat",sort:"mean",dir:-1,open:"all"};
+// One selection at a time: "all" (overall), "C1".."C4" (a category) or "1".."12" (a task family).
+// Overall: each bar is the mean of four, drawn as its four category parts. Category: the mean of three families, drawn as its three parts.
+// Family: one bar, below the family's animation.
+var LB={dir:-1,open:"all"},XS={sel:"all"};
 function visibleAgents(){return D.agents.filter(function(a){return LB.open==="all"||(LB.open==="open")===a.open})}
-function keyVal(a,k){if(k==="mean")return a.mean;if(k==="tok")return a.tokm;if(k==="cost")return a.cost;if(k[0]==="C")return a.cat[k];return a.fam[k]}
+function keyVal(a,k){if(k==="mean")return a.mean;if(k[0]==="C")return a.cat[k];return a.fam[k]}
 function ranked(list,k){
   var s=list.slice().sort(function(x,y){return LB.dir*(keyVal(x,k)-keyVal(y,k))||x.name.localeCompare(y.name)});
   var prev=null,rank=0;s.forEach(function(a,i){var v=keyVal(a,k).toFixed(2);if(v!==prev){rank=i+1;prev=v}a._rank=rank});
   return s;
 }
-function agentCell(a){
-  return '<div class="agent" data-agent="'+a.id+'"><span class="nm">'+esc(a.name)+'</span><span class="tags"><span class="tag">'+a.harness+'</span><span class="tag eff" title="Reasoning effort requested for every run of this agent">effort: high</span>'+(a.open?'<span class="tag open">open</span>':'')+(a.new?'<span class="tag new" title="Added after the paper\'s evaluation of eleven agents">new</span>':'')+'</span></div>';
+var ANIM={1:"anim/d1/index.html"};          // task families whose animation exists; the others show a placeholder
+var SHADE=[100,68,42];                       // three tints of a category colour for its three families
+function famShade(f){var c=CAT_COLOR[CAT_OF(f)],i=(f-1)%3;return{s:i?"color-mix(in srgb,"+c+" "+SHADE[i]+"%,#FFFFFF)":c,t:i===2?"var(--ink)":"#FFFFFF"}}
+function buildX(){
+  var h='<button type="button" class="x-all" data-x="all">Overall</button><div class="xcols">';
+  D.cats.forEach(function(c){
+    h+='<div class="xcol" style="--c:'+CAT_COLOR[c.id]+'"><button type="button" class="x-cat" data-x="'+c.id+'">'+c.name+'</button>'+
+      c.families.map(function(f){return '<button type="button" class="x-fam" data-x="'+f.id+'"><span class="rn">'+ROMAN[f.id]+'</span>'+f.name+'</button>'}).join("")+'</div>';
+  });
+  var nav=document.getElementById("xnav");nav.innerHTML=h+'</div>';
+  nav.addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(b)xSelect(b.dataset.x)});
+  document.getElementById("xpanel").addEventListener("click",function(e){
+    var g=e.target.closest("[data-go]");
+    if(g){var k=g.dataset.go;G.cat=k[0]==="C"?k:CAT_OF(+k);G.fam=k[0]==="C"?null:+k;renderGallery();document.getElementById("gallery").scrollIntoView();return}
+    var r=e.target.closest(".xr[data-agent]");if(r)togglePin(r.dataset.agent);
+  });
+  renderX();
 }
-function sortTh(k,label,extra){
-  var on=LB.sort===k;
-  return '<th'+(on?' aria-sort="'+(LB.dir<0?"descending":"ascending")+'"':'')+(extra||'')+'><button type="button" data-sort="'+k+'">'+label+(on?'<span class="arrow">'+(LB.dir<0?"▼":"▲")+'</span>':'')+'</button></th>';
-}
-function buildBoard(){
-  var list=ranked(visibleAgents(),LB.sort),el=document.getElementById("board"),h="";
-  var best={};["C1","C2","C3","C4","mean"].concat([1,2,3,4,5,6,7,8,9,10,11,12]).forEach(function(k){best[k]=Math.max.apply(null,D.agents.map(function(a){return keyVal(a,String(k))}))});
-  if(LB.view==="cat"){
-    h='<table class="lb"><thead><tr><th class="sr">Rank</th><th class="agh">Agent</th>'+
-      D.cats.map(function(c){return sortTh(c.id,'<span class="catdot" style="--c:'+CAT_COLOR[c.id]+'"></span>'+c.name)}).join("")+
-      sortTh("mean","Mean of four")+sortTh("tok","Tokens / run",' class="use"')+sortTh("cost","Cost / run",' class="use"')+'</tr></thead><tbody>';
-    var maxTok=Math.max.apply(null,D.agents.map(function(a){return a.tokm})),maxCost=Math.max.apply(null,D.agents.map(function(a){return a.cost}));
-    list.forEach(function(a){
-      h+='<tr data-agent="'+a.id+'"><td class="rank'+(a._rank===1?' top':'')+'">'+a._rank+'</td><td class="ag">'+agentCell(a)+'</td>';
-      ["C1","C2","C3","C4"].forEach(function(k){var v=a.cat[k],b=v===best[k];
-        var ci=+k[1]-1;
-        h+='<td data-label="'+D.cats[ci].name+'" style="--c:'+CAT_COLOR[k]+'" title="'+esc(a.name)+' · '+D.cats[ci].name+': '+a.tok[ci].toFixed(2)+' M tokens, $'+f2(a.usd[ci])+' per run"><div class="cell"><div class="track" style="--c:'+CAT_COLOR[k]+'"><span style="--w:'+v+'%"></span></div><div class="val'+(b?' best':'')+'"><b>'+f2(v)+'</b><small>±'+f2(a.catpm[k])+'</small></div></div></td>';});
-      var b=a.mean===best.mean;
-      h+='<td class="mean" data-label="Mean of four"><div class="cell"><div class="track" style="--c:var(--ink-2)"><span style="--w:'+a.mean+'%"></span></div><div class="val"><b>'+f2(a.mean)+'</b></div></div></td>'+
-        '<td class="use" data-label="Tokens / run"><div class="ucell"><div class="utrack"><span style="width:'+(a.tokm/maxTok*100).toFixed(1)+'%"></span></div><span class="val"><b>'+a.tokm.toFixed(1)+'</b><small>M</small></span></div></td>'+
-        '<td class="use" data-label="Cost / run"><div class="ucell"><div class="utrack"><span style="width:'+(a.cost/maxCost*100).toFixed(1)+'%"></span></div><span class="val"><b>$'+f2(a.cost)+'</b></span></div></td></tr>';
-    });
-    h+='</tbody></table>';
-  }else{
-    h='<table class="heat lb"><thead><tr class="grp-row"><th></th><th></th>'+D.cats.map(function(c){return '<th class="grp" colspan="3" style="--c:'+CAT_COLOR[c.id]+'">'+c.name+'</th>'}).join("")+'</tr>'+
-      '<tr><th class="sr">Rank</th><th class="agh">Agent</th>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(f){return sortTh(String(f),ROMAN[f]+' '+FAMS[f].short,' class="fam" title="'+esc(FAMS[f].name)+'"')}).join("")+'</tr></thead><tbody>';
-    var sk=LB.sort==="mean"||LB.sort[0]==="C"?"mean":LB.sort;
-    list=ranked(visibleAgents(),sk);
-    list.forEach(function(a){
-      h+='<tr data-agent="'+a.id+'"><td class="rank'+(a._rank===1?' top':'')+'">'+a._rank+'</td><td class="ag">'+agentCell(a)+'</td>';
-      for(var f=1;f<=12;f++){var v=a.fam[f];
-        h+='<td data-label="'+ROMAN[f]+' '+FAMS[f].short+'" class="h'+(v>=55?' hi':'')+(v===best[f]?' best':'')+'" style="--c:'+CAT_COLOR[CAT_OF(f)]+';--p:'+Math.round(8+v*0.85)+'%" title="'+esc(a.name)+' · '+esc(FAMS[f].name)+': '+f2(v)+' ±'+f2(a.fampm[f])+'">'+v.toFixed(1)+'</td>';}
-      h+='</tr>';
-    });
-    h+='</tbody></table>';
-  }
+function xSelect(k){XS.sel=k;renderX()}
+function renderX(){
+  var k=XS.sel,isAll=k==="all",isCat=k[0]==="C",f=isAll||isCat?0:+k,cat=isAll?null:D.cats[(isCat?+k[1]:Math.ceil(f/3))-1];
+  document.querySelectorAll("#xnav [data-x]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.x===k)});
+  var parts=isAll?D.cats.map(function(c){return{name:c.name,s:CAT_COLOR[c.id],t:"#FFFFFF",get:function(a){return a.cat[c.id]}}})
+    :isCat?cat.families.map(function(m){var sh=famShade(m.id);return{name:ROMAN[m.id]+" · "+m.name,s:sh.s,t:sh.t,get:function(a){return a.fam[m.id]}}})
+    :[{name:FAMS[f].name,s:CAT_COLOR[cat.id],t:"#FFFFFF",get:function(a){return a.fam[f]}}];
+  var n=parts.length,list=ranked(visibleAgents(),isAll?"mean":k),el=document.getElementById("xpanel");
+  var h='<div class="xhead"><div><div class="k">'+(isAll?"All 60 tasks":isCat?CAT_Q[k]:cat.name+" · Family "+ROMAN[f])+'</div><h3>'+(isAll?"Overall":isCat?cat.name:FAMS[f].name)+'</h3></div>'+
+    (n>1?'<div class="xlegend">'+parts.map(function(p){return '<span><i style="--s:'+p.s+'"></i>'+p.name+'</span>'}).join("")+'</div>':'')+'</div>';
+  if(f)h+='<div class="xanim">'+(ANIM[f]?'<iframe src="'+ANIM[f]+'#embed" title="How '+esc(FAMS[f].name)+' works: input, development, submission and evaluation" loading="lazy" scrolling="no"></iframe>'
+    :'<div class="soon">Animation coming soon</div>')+'</div>';
+  h+='<div class="xrows">';
+  list.forEach(function(a){
+    var total=isAll?a.mean:isCat?a.cat[k]:a.fam[f],pm=isCat?a.catpm[k]:f?a.fampm[f]:null;
+    h+='<div class="xr" data-agent="'+a.id+'"><div class="r'+(a._rank===1?' top':'')+'">'+a._rank+'</div>'+
+      '<div class="who"><span class="nm">'+esc(a.name)+'</span><span class="tag">'+a.harness+'</span>'+(a.open?'<span class="tag open">open</span>':'')+'</div>'+
+      '<div class="xbar" role="img" aria-label="'+esc(a.name)+': '+f2(total)+(n>1?' ('+parts.map(function(p){return p.name+' '+f2(p.get(a))}).join(", ")+')':'')+'">'+
+      parts.map(function(p){var v=p.get(a);return '<span style="--w:'+(v/n).toFixed(3)+'%;--s:'+p.s+';--t:'+p.t+'" title="'+esc(p.name)+': '+f2(v)+'">'+(n>1&&v/n>=7.5?f2(v):'')+'</span>'}).join("")+'</div>'+
+      '<div class="v">'+f2(total)+(pm!=null?'<small>±'+f2(pm)+'</small>':'')+'</div></div>';
+  });
+  h+='</div>';
+  if(!isAll)h+='<div class="xfoot"><button type="button" class="btn sm" data-go="'+k+'">Browse the '+(isCat?15:5)+' tasks →</button></div>';
+  el.style.setProperty("--c",isAll?"var(--ink)":CAT_COLOR[cat.id]);
   el.innerHTML=h;applyPin();
 }
-document.getElementById("board").addEventListener("click",function(e){
-  var s=e.target.closest("[data-sort]");
-  if(s){var k=s.dataset.sort;if(LB.sort===k)LB.dir*=-1;else{LB.sort=k;LB.dir=(k==="tok"||k==="cost")?1:-1}buildBoard();return}
-  var r=e.target.closest("tr[data-agent]");if(r)togglePin(r.dataset.agent);
-});
-function setView(v){LB.view=v;if(v==="cat"&&!/^(C\d|mean)$/.test(LB.sort))LB.sort="mean";if(v==="fam")LB.sort="mean";LB.dir=-1;
-  document.getElementById("v-cat").setAttribute("aria-pressed",v==="cat");document.getElementById("v-fam").setAttribute("aria-pressed",v==="fam");buildBoard()}
-document.getElementById("v-cat").onclick=function(){setView("cat")};
-document.getElementById("v-fam").onclick=function(){setView("fam")};
 document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){LB.open=b.dataset.open;
-  document.querySelectorAll("[data-open]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});buildBoard()}});
-
-/* ---------- at a glance ---------- */
-function buildGlance(){
-  var h="";
-  D.cats.forEach(function(c){
-    var vs=D.agents.map(function(a){return{a:a,v:a.cat[c.id]}}).sort(function(p,q){return q.v-p.v});
-    var hi=vs[0],lo=vs[vs.length-1];
-    h+='<div class="grow" style="--c:'+CAT_COLOR[c.id]+'"><div class="gname">'+c.name+'<small>'+CAT_Q[c.id]+'</small></div><div class="gtrack"><div class="ax"></div>'+
-      '<div class="span" style="left:'+lo.v+'%;width:'+(hi.v-lo.v)+'%"></div>'+
-      vs.map(function(p,i){return '<span class="dot'+(i===0||i===vs.length-1?' ext':'')+'" data-agent="'+p.a.id+'" style="left:'+p.v+'%" title="'+esc(p.a.name)+': '+f2(p.v)+'"></span>'}).join("")+
-      '<div class="gl hi" style="left:'+hi.v+'%;'+(hi.v<40?'transform:none':'')+'">Best · '+esc(hi.a.name)+'<b>'+f2(hi.v)+'</b></div>'+
-      '<div class="gl lo" style="left:'+lo.v+'%;'+(lo.v>60?'transform:translateX(-100%)':'')+'">Lowest · '+esc(lo.a.name)+'<b>'+f2(lo.v)+'</b></div>'+
-      '</div></div>';
-  });
-  h+='<div class="gaxis"><div></div><div>'+[0,25,50,75,100].map(function(v){return '<span style="left:'+v+'%">'+v+'</span>'}).join("")+'</div></div>';
-  var el=document.getElementById("glance");el.innerHTML=h;
-  el.addEventListener("click",function(e){var d=e.target.closest("[data-agent]");if(d)togglePin(d.dataset.agent)});
-}
+  document.querySelectorAll("[data-open]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});renderX()}});
 
 /* ---------- scatter ---------- */
 // label placement per agent, tuned for this data: r=right, l=left, t=above, b=below, tr=above-right; optional y nudge
