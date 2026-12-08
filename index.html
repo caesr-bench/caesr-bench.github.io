@@ -315,7 +315,7 @@ tr.pinned{background:color-mix(in srgb,var(--laurel) 10%,transparent)!important}
 .cmp-brief{display:flex;gap:26px;align-items:flex-start;margin-top:14px}
 .cb-media{flex:none;width:min(56%,calc(330px*var(--a,1.5)));min-width:0;display:flex;flex-direction:column;gap:8px}
 .cb-text{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
-.cb-text .meta{display:flex;gap:6px;flex-wrap:wrap}
+.cmp-task .in-tag{display:none}
 .cb-text h3{font-size:24px;font-weight:600;letter-spacing:-.025em}
 .cb-box{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:12px 16px 13px}
 .cb-box h5{margin:0 0 6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:500}
@@ -903,8 +903,7 @@ function cmpSel(k,play){
   task.style.setProperty("--c",c);
   task.innerHTML='<div class="step"><b>1</b>The task</div><div class="cmp-brief"><div class="cb-media" style="--a:'+io.a+'">'+io.h+
     '<p class="in-cap"><span><b>Input</b> · '+esc(b.cap)+'</span></p></div>'+
-    '<div class="cb-text"><div class="meta"><span class="pill">'+t.id+'</span><span class="pill">'+ROMAN[t.fam]+' · '+esc(FAMS[t.fam].name)+'</span></div>'+
-    '<h3>'+esc(t.title)+'</h3>'+
+    '<div class="cb-text"><h3>'+esc(t.title)+'</h3>'+
     '<div class="cb-box"><h5>Task prompt · excerpt</h5><p class="pr">'+marked(b.p)+'</p></div>'+
     '<div class="cb-box"><h5>Scored on</h5><p>'+esc(b.sc)+'</p></div></div></div>';
   inpWire(task,CM.tvis);
