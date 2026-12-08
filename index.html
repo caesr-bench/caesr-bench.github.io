@@ -133,7 +133,7 @@ section.block.alt{background:var(--sheet);border-block:1px solid var(--line)}
 .kicker{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:12px;font-weight:500}
 .h2{font-size:clamp(30px,3.6vw,46px);font-weight:700;letter-spacing:-.035em}
 .h3{font-size:clamp(21px,2.1vw,27px);font-weight:600;letter-spacing:-.025em}
-.lede{font-size:17px;color:var(--muted);margin-top:16px;line-height:1.65}
+.lede{font-size:17px;color:var(--muted);margin-top:14px;line-height:1.65;max-width:78ch}
 .lede strong{color:var(--ink);font-weight:600}
 .note{font-size:13px;color:var(--faint);margin-top:14px}
 
@@ -239,7 +239,7 @@ tr.pinned{background:color-mix(in srgb,var(--laurel) 10%,transparent)!important}
 /* score vs cost */
 .sc-head{display:grid;gap:12px;margin-top:72px}
 .sc-sub{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
-.sc-head .punch{font-size:18px;color:var(--ink);line-height:1.45}
+.sc-head .punch{font-size:17px;color:var(--muted);line-height:1.45}
 .sc-head .punch b{color:var(--laurel);font-weight:600}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -520,8 +520,8 @@ img{max-width:100%}
 <section class="block vid-block" id="video">
   <div class="wrap">
     <div class="vid-head">
-      <div class="kicker">Overview video</div>
-      <h2 class="h3">CAESR-Bench in three minutes</h2>
+      <h2 class="h2">Overview video</h2>
+      <p class="lede">CAESR-Bench in three minutes.</p>
     </div>
     <div class="player" id="player">
       <video id="promo" preload="none" playsinline poster="assets/video/poster.webp">
@@ -534,9 +534,8 @@ img{max-width:100%}
 
 <section class="block alt" id="why">
   <div class="wrap">
-    <div class="kicker">Motivation</div>
-    <h2 class="h2">Four capabilities, each tested on its own.</h2>
-    <p class="lede">Each category supplies what the earlier ones would have produced, so its score reflects only the part the agent builds.</p>
+    <h2 class="h2">Four capabilities</h2>
+    <p class="lede"><strong>Each tested on its own.</strong> Each category supplies what the earlier ones would have produced, so its score reflects only the part the agent builds.</p>
 
     <div class="caps" id="caps"></div>
 
@@ -547,9 +546,8 @@ img{max-width:100%}
   <div class="wrap">
     <div class="lb-head">
       <div>
-        <div class="kicker">Leaderboard</div>
-        <h2 class="h2">How do the agents compare?</h2>
-        <p class="lede">Each agent is a model in a command-line harness: Codex, Claude Code or Gemini CLI. All 1,560 runs use the <strong>high</strong> reasoning-effort setting.</p>
+        <h2 class="h2">Leaderboard</h2>
+        <p class="lede"><strong>How do the agents compare?</strong> Each agent is a model in a command-line harness: Codex, Claude Code or Gemini CLI. All 1,560 runs use the <strong>high</strong> reasoning-effort setting.</p>
       </div>
       <div class="controls">
         <div class="seg" role="group" aria-label="Model filter">
@@ -564,11 +562,10 @@ img{max-width:100%}
 
     <div class="sc-head">
       <div>
-        <div class="kicker">Score versus cost</div>
-        <h3 class="h3">Spending more does not guarantee a higher score.</h3>
+        <h3 class="h3">Score versus cost</h3>
       </div>
       <div class="sc-sub">
-        <p class="punch">GPT 6.2 Sol beats GPT 6 Astra at <b>under ¼ of the cost</b>.</p>
+        <p class="punch">Spending more does not guarantee a higher score. GPT 6.2 Sol beats GPT 6 Astra at <b>under ¼ of the cost</b>.</p>
         <div class="legend"><span><i style="background:var(--ink)"></i>Proprietary</span><span><i style="border:2px solid var(--c3)"></i>Open</span><span><i style="border:2px solid var(--laurel)"></i>Best score at its cost</span></div>
       </div>
     </div>
@@ -578,9 +575,8 @@ img{max-width:100%}
 
 <section class="block cmp-block" id="compare">
   <div class="wrap">
-    <div class="kicker">Examples</div>
-    <h2 class="h2">What the agents produce.</h2>
-    <p class="lede">One task from each family: the input, then the output of each of the 13 agents on the same case.</p>
+    <h2 class="h2">Examples</h2>
+    <p class="lede"><strong>What the agents produce.</strong> One task from each family: the input, then the output of each of the 13 agents on the same case.</p>
     <div class="cmp-groups" id="cmp-tabs" role="group" aria-label="Task to compare"></div>
     <div class="cmp-stage">
       <div class="cmp-task" id="cmp-task"></div>
@@ -600,9 +596,8 @@ img{max-width:100%}
 
 <section class="block alt" id="gallery">
   <div class="wrap">
-    <div class="kicker">Gallery</div>
-    <h2 class="h2">Sixty scenes, sixty rankings.</h2>
-    <p class="lede">Each task family has five tasks from different domains. Open a card to see what the agent is given, what it must produce, how it is scored, and how all 13 agents rank.</p>
+    <h2 class="h2">Gallery</h2>
+    <p class="lede"><strong>Sixty scenes, sixty rankings.</strong> Each task family has five tasks from different domains. Open a card to see what the agent is given, what it must produce, how it is scored, and how all 13 agents rank.</p>
     <div class="filters">
       <div class="chips" id="cat-chips" role="group" aria-label="Capability"></div>
       <div class="chips" id="fam-chips" role="group" aria-label="Task family"></div>
