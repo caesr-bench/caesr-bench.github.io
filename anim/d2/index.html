@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family II · Dynamic Scene Reconstruction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Shared look of the task-family animations. Tokens follow the project page. */
+:root{
+  --bg:#FFFFFF; --sheet:#F5F7F9; --ink:#101826; --ink-2:#2E3846; --muted:#5A6576; --faint:#8E98A6;
+  --line:#E6E9EE; --line-strong:#CDD4DC; --soft:#F1F3F6;
+  --c1:#2773A9; --c2:#B47326; --c3:#24897A; --c4:#7C599D; --c:var(--c1);
+  --f-display:"Inter Tight","Inter","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+.fam-anim{position:relative;width:100%;max-width:1280px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg);
+  font-family:var(--f-body);color:var(--ink);cursor:pointer;-webkit-font-smoothing:antialiased;user-select:none}
+.stage img{display:block}
+
+/* header */
+.hd{position:absolute;left:44px;right:44px;top:22px;display:flex;justify-content:space-between;align-items:baseline}
+.hd .k{font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:500}
+.hd h1{font-family:var(--f-display);font-size:27px;font-weight:600;letter-spacing:-.02em;margin:2px 0 0}
+.hd .ex{font-size:17px;color:var(--muted)}
+.hd .ex b{color:var(--ink-2);font-weight:600}
+
+/* step rail */
+.rail{position:absolute;left:44px;right:44px;top:92px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rail .st{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;border:0;border-radius:10px;
+  background:var(--soft);color:var(--faint);font:600 21px var(--f-display);letter-spacing:-.01em;cursor:pointer;text-align:left}
+.rail .st .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--faint);font:500 14px var(--f-mono)}
+.rail .st i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:rgba(255,255,255,.75)}
+.rail .st.done{background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.rail .st.done .n{color:var(--c)}
+.rail .st.on{background:var(--c);color:#fff}
+.rail .st.on .n{color:var(--c)}
+
+/* caption */
+.cap{position:absolute;left:44px;right:44px;top:628px;text-align:center}
+.cap b{display:block;font:600 33px/1.2 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+.cap span{display:block;margin-top:8px;font-size:21px;color:var(--muted)}
+
+/* animated elements: x/y give the centre in stage pixels */
+.a{position:absolute;left:0;top:0;will-change:transform,opacity}
+.tile{border-radius:12px;overflow:hidden;background:#3c3c3c;box-shadow:0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tag{font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* control bar under the stage (live page only; not part of the captured frames) */
+.ctl{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl .pp{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--c1);color:#fff;cursor:pointer}
+.ctl .pp:hover{background:color-mix(in srgb,var(--c1) 86%,#000)}
+.ctl .pp:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.ctl .pp svg{width:16px;height:16px;fill:currentColor}
+.ctl .i-play,.ctl.paused .i-pause{display:none}
+.ctl.paused .i-play{display:block}
+.ctl .track{flex:1;min-width:0;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none;
+  background:linear-gradient(var(--soft),var(--soft)) center/100% 6px no-repeat}
+.ctl .track i{display:block;height:6px;width:0;border-radius:3px;background:var(--c1)}
+</style>
+<style>
+/* 1 · input: rows are cameras, columns are moments */
+.ph{width:160px;height:100px;border-radius:8px}
+.rl{width:104px;text-align:right}
+.tl{width:160px;text-align:center;text-transform:none}
+#ax{width:850px;height:14px}
+#ax i{position:absolute;left:0;top:6px;height:2px;width:calc(var(--p,0)*100%);background:var(--line-strong)}
+#ax i::after{content:"";position:absolute;right:-2px;top:-5px;border-left:10px solid var(--line-strong);border-top:6px solid transparent;border-bottom:6px solid transparent}
+#given{width:240px}
+#given .tag{display:block;margin-bottom:10px}
+#given .big{font:600 34px/1.1 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+#given .sm{font:500 19px var(--f-display);color:var(--muted);margin:8px 0 34px}
+#given .no{display:flex;align-items:center;gap:12px;margin-top:12px;font:500 23px var(--f-display);color:var(--ink-2);
+  opacity:var(--o,0);transform:translateX(calc((1 - var(--o,0))*14px))}
+#given .no svg{width:26px;height:26px;color:#C2483A;flex:none}
+
+/* 2 · develop: editor on the left, 3D view on the right */
+#ed{width:504px;height:418px;border-radius:14px;background:#111A28;color:#D6DEE9;box-shadow:0 10px 30px rgba(16,24,38,.18);overflow:hidden}
+#ed .bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;background:#1B2637;font:500 14px var(--f-mono);color:#8FA0B5}
+#ed .bar i{width:10px;height:10px;border-radius:50%;background:#3A485C}
+#ed .bar span{margin-left:8px}
+#ed .bar b{margin-left:auto;display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:99px;background:#26344A;color:#C9D6E6;font-weight:500}
+#ed .bar b svg{width:16px;height:13px}
+#ed .ln{height:30px;padding:0 18px;display:flex;align-items:center;font:400 15.5px var(--f-mono);white-space:pre}
+#ed .ln:nth-child(2){margin-top:9px}
+#ed .ln .t{display:inline-block;clip-path:inset(0 calc((1 - var(--p,0))*100%) 0 0)}
+#ed .ln.c{color:#7F93AB}
+#ed .ln.c .t{color:#8FB6DC}
+#ed .ln em{font-style:normal;color:#7BD3A6;margin-left:auto;opacity:var(--q,0)}
+#ed .ln u{text-decoration:none;color:#E8C27A}
+
+#vp{width:668px;height:418px;border-radius:14px;background:#0E141D;overflow:hidden;box-shadow:0 10px 30px rgba(16,24,38,.18)}
+#vp img,#vp svg,#zm,#tg,#gc,#gk{position:absolute;inset:0;width:100%;height:100%}
+#vp img{object-fit:cover}
+#zm{transform-origin:0 0}
+#tg,#gc,#gk{isolation:isolate}
+#vp #tm{top:auto;bottom:14px;font:500 17px var(--f-mono);font-variant-numeric:tabular-nums}
+#vp path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+#vp .e{stroke:#8FD0FF;stroke-width:1.6px}
+#vp .n{stroke:#FFB13D;stroke-width:calc(2.4px + var(--w,0)*2.2px)}
+#vp .nf{fill:rgba(255,177,61,calc(.22 + var(--w,0)*.4));stroke:none}
+#vp .lg{position:absolute;left:14px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:rgba(14,20,29,.78);
+  color:#fff;font:500 16px var(--f-body);white-space:nowrap}
+#vp .lg i{width:12px;height:12px;border-radius:3px}
+#vp #lg0{top:14px;color:#C9D6E6;font:500 14px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+#vp #lg1{top:14px;left:auto;right:14px}#vp #lg1 i{background:#8FD0FF}
+#vp #lg2{top:56px;left:auto;right:14px}#vp #lg2 i{background:#FFB13D}
+
+/* 3 · submission */
+#files{width:504px;display:grid;gap:14px}
+#files .f{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--sheet);border:1px solid var(--line);opacity:var(--o,0);
+  transform:translateY(calc((1 - var(--o,0))*10px))}
+#files .f svg{width:36px;height:36px;color:var(--c)}
+#files .f b{display:block;font:500 21px var(--f-mono);color:var(--ink)}
+#files .f span{display:block;font-size:18px;color:var(--muted);margin-top:2px}
+#files .f ul{margin:8px 0 0;padding:0;list-style:none;font-size:18px;color:var(--muted);line-height:1.5}
+#files .f{align-items:start}
+#files .ok{justify-self:start;padding:10px 18px;border-radius:99px;background:var(--c);color:#fff;font:600 19px var(--f-display);opacity:var(--o,0)}
+
+/* 4 · evaluation */
+.nv,.gt{width:311px;height:175px;border-radius:10px}
+.lb{white-space:nowrap}
+.lb b{font:600 20px var(--f-display);color:var(--ink)}
+#vs{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--line-strong);font:600 15px var(--f-display);color:var(--muted)}
+#vw{display:flex;align-items:center;gap:10px}
+#vw i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,#FFB13D calc(var(--on,0)*100%),var(--line-strong))}
+#vw span{margin-left:4px}
+#crit{display:flex;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;height:44px;padding:0 15px;border-radius:99px;font:600 19px var(--f-display);color:var(--ink-2);
+  border:2px solid color-mix(in srgb,var(--c) calc(var(--on,0)*100%),var(--line-strong));
+  background:color-mix(in srgb,var(--c) calc(var(--on,0)*12%),#fff)}
+.chip svg{width:18px;height:18px;color:var(--c);opacity:var(--on,0)}
+#score{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+#score span{font-size:20px;color:var(--muted)}
+#score b{font:700 56px var(--f-display);letter-spacing:-.03em;color:var(--c);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-img" viewBox="0 0 16 13"><rect x=".8" y=".8" width="14.4" height="11.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 10.5 6 6.5l2.6 2.6 1.8-1.7 3 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-no" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 8.5l9 9m0-9-9 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 36 36"><path d="M8 3h13l8 8v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M21 3v8h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 18 18"><path d="M3 9.5 7.2 13.5 15 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="fam-anim"><div class="stage" id="stage" style="--c:var(--c1)">
+  <div class="hd">
+    <div><div class="k">Reconstruction · Family II</div><h1>Dynamic Scene Reconstruction</h1></div>
+    <div class="ex">Example task <b>D2.2 · Ball, block and dominoes</b></div>
+  </div>
+  <div class="rail"></div>
+  <div class="cap"></div>
+
+  <!-- 1 · input: photos from three cameras at many moments (the photo tiles and labels are created by the script) -->
+  <img src="assets/in.webp" alt="" style="position:absolute;width:1px;height:1px;opacity:0">
+  <div class="a" id="ax"><i></i></div>
+  <div class="a" id="given">
+    <span class="tag">Given</span>
+    <div class="big">144 photos</div>
+    <div class="sm">3 cameras · 48 moments</div>
+    <span class="tag">Not given</span>
+    <div class="no"><svg><use href="#i-no"/></svg>object shapes</div>
+    <div class="no"><svg><use href="#i-no"/></svg>their motion</div>
+  </div>
+
+  <!-- 2 · development -->
+  <div class="a" id="ed">
+    <div class="bar"><i></i><i></i><i></i><span>agent · 60 min · offline</span><b><svg><use href="#i-img"/></svg>144 photos</b></div>
+    <div class="ln c"><span class="t"># 1  what are the objects?</span></div>
+    <div class="ln"><span class="t">shapes = fit_shapes(photos, cameras)</span><em>✓ 10 objects</em></div>
+    <div class="ln c"><span class="t"># 2  how do they move?</span></div>
+    <div class="ln"><span class="t">poses  = track(shapes, photos, times)</span></div>
+    <div class="ln"><span class="t">motion = smooth(poses, contacts)</span><em>✓ motion</em></div>
+    <div class="ln c"><span class="t"># 3  what do they look like?</span></div>
+    <div class="ln"><span class="t">fit_materials(shapes, photos)</span><em>✓ appearance</em></div>
+    <div class="ln c"><span class="t"># 4  render, compare with the photos, fix</span></div>
+    <div class="ln"><span class="t">error = render(scene) - photos</span></div>
+    <div class="ln"><span class="t">$ <u>reconstruction_tool</u> validate</span><em>✓ valid</em></div>
+    <div class="ln"><span class="t">$ <u>caesrbench-submit</u></span><em>✓ accepted</em></div>
+  </div>
+  <div class="a" id="vp">
+    <div id="zm">
+      <img src="assets/wctx.webp" alt=""><img id="w16" src="assets/w16.webp" alt="">
+      <img class="wk" src="assets/w0.webp" alt=""><img class="wk" src="assets/w1.webp" alt=""><img class="wk" src="assets/w2.webp" alt=""><img class="wk" src="assets/w3.webp" alt="">
+      <svg id="fr" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+    <div id="tg"><img src="assets/tctx.webp" alt=""><div id="gc"></div><div id="gk"></div></div>
+    <div class="lg" id="lg0">Agent's 3D scene</div>
+    <div class="lg" id="lg1"><i></i>input cameras</div>
+    <div class="lg" id="lg2"><i></i>novel views</div>
+    <div class="lg" id="tm">t = 0.00 s</div>
+  </div>
+
+  <!-- 3 · submission -->
+  <div class="a" id="files">
+    <div class="f"><svg><use href="#i-file"/></svg><div><b>reconstruction.json</b><ul><li>shape and look of every object</li><li>its motion over time</li></ul></div></div>
+    <div class="ok">✓ Submitted</div>
+  </div>
+
+  <!-- 4 · evaluation: render the submission from hidden cameras at hidden moments, compare with the true images -->
+  <div class="a lb" id="lb-nv"><b>Rendered</b></div>
+  <div class="a lb" id="lb-gt"><b>Ground truth</b></div>
+  <div class="a tile gt"><img src="assets/gt0.webp" alt=""></div><div class="a tile gt"><img src="assets/gt1.webp" alt=""></div>
+  <div class="a tile gt"><img src="assets/gt2.webp" alt=""></div><div class="a tile gt"><img src="assets/gt3.webp" alt=""></div>
+  <div class="a tile nv"><img src="assets/nv0.webp" alt=""></div><div class="a tile nv"><img src="assets/nv1.webp" alt=""></div>
+  <div class="a tile nv"><img src="assets/nv2.webp" alt=""></div><div class="a tile nv"><img src="assets/nv3.webp" alt=""></div>
+  <div class="a" id="vs">vs</div>
+  <div class="a tag" id="vw"><i></i><i></i><i></i><i></i><span id="vwn">Novel view 1 / 4</span></div>
+  <div class="a" id="crit">
+    <div class="chip"><svg><use href="#i-ok"/></svg>Geometry</div>
+    <div class="chip"><svg><use href="#i-ok"/></svg>Appearance</div>
+    <div class="chip"><svg><use href="#i-ok"/></svg>Motion</div>
+  </div>
+  <div class="a" id="score"><span>Score</span><b id="sc">0.0</b><span>/ 100</span></div>
+</div></div>
+
+<script>
+window.D2_CAMS={"w":960,"h":600,"zoom":2.4,"zc":[462.0,412.0],"dt":0.025,"n":65,"inp":[[[810.4,404.5],[721.7,381.4],[765.0,365.7],[780.8,433.3],[738.2,452.2]],[[379.7,182.7],[408.2,186.5],[369.9,188.6],[367.4,220.3],[404.7,217.9]],[[483.2,18.2],[445.0,72.0],[496.5,71.1],[519.4,77.6],[465.5,78.7]]],"nov":[[[916.6,261.4],[848.5,262.9],[845.1,249.6],[867.5,301.4],[872.2,317.7]],[[135.4,177.7],[187.4,177.5],[154.6,183.8],[142.9,222.3],[175.5,214.5]],[[916.6,261.4],[848.5,262.9],[845.1,249.6],[867.5,301.4],[872.2,317.7]],[[135.4,177.7],[187.4,177.5],[154.6,183.8],[142.9,222.3],[175.5,214.5]]],"held_t":[0.173,0.583,1.063,1.719],"in_t":[0.0,0.5,0.85,1.1,1.6]};
+</script>
+<script>
+/* Tiny deterministic timeline for the task-family animations.
+ *
+ * Every visual state is a pure function of the time t (seconds), so the same
+ * page can play live in a browser and be captured frame by frame (render.py
+ * calls window.__seek(t)).
+ *
+ *   var A = FamAnim(stageElement, durationSeconds);
+ *   A.steps([{t: 0, label: "Input", cap: "...", sub: "..."}, ...]);
+ *   A.tw(selector, t0, dur, {x: [from, to], o: [0, 1]}, "out", stagger);
+ *   A.fn(key, t0, dur, function (p) { ... });      // p runs 0..1
+ *   A.rate = 0.8;                                   // optional: play slower (timeline seconds per real second)
+ *   A.start();
+ *
+ * Opened as index.html#embed (in an iframe) the stage's own header is hidden.
+ * Unless the page is opened with ?capture, start() adds a control bar under the
+ * stage: a pause/play button and a progress bar that can be clicked or dragged.
+ *
+ * Tween properties: x, y (centre of the element in stage pixels), s (scale),
+ * r (degrees), o (opacity), and any CSS custom property ("--p").
+ * A value is [from, to], a single "to" (from = value at that moment), or a
+ * function (el, i) returning either.
+ */
+(function () {
+  "use strict";
+  var EASE = {
+    lin: function (p) { return p; },
+    out: function (p) { return 1 - Math.pow(1 - p, 3); },
+    inout: function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; },
+    back: function (p) { var c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  };
+  var DEF = { x: 0, y: 0, s: 1, r: 0, o: 1 };
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  window.FamAnim = function (stage, dur) {
+    var tracks = new Map(), fns = {}, steps = [], built = false, api = { dur: dur, rate: 1 }, prog = null, ctl = null;
+    var W = 1280, H = 720;
+
+    function $(sel) {
+      if (typeof sel === "string") return Array.prototype.slice.call(stage.querySelectorAll(sel));
+      if (sel.nodeType) return [sel];
+      return Array.prototype.slice.call(sel);
+    }
+    api.$ = $;
+
+    api.tw = function (sel, t0, d, props, ease, stagger) {
+      $(sel).forEach(function (el, i) {
+        var m = tracks.get(el); if (!m) { m = {}; tracks.set(el, m); }
+        Object.keys(props).forEach(function (k) {
+          var v = props[k]; if (typeof v === "function") v = v(el, i);
+          var a = null, b = v; if (Array.isArray(v)) { a = v[0]; b = v[1]; }
+          (m[k] = m[k] || []).push({ t0: t0 + i * (stagger || 0), d: d, a: a, b: b, e: EASE[ease] || EASE.out });
+        });
+      });
+      return api;
+    };
+    api.set = function (sel, props) { return api.tw(sel, -1, 0, props); };
+    api.fn = function (key, t0, d, f) { (fns[key] = fns[key] || []).push({ t0: t0, d: d, f: f }); return api; };
+
+    api.steps = function (list) {
+      steps = list;
+      var rail = stage.querySelector(".rail"), h = "";
+      list.forEach(function (s, i) {
+        h += '<button type="button" class="st" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="l">' + s.label + '</span><i></i></button>';
+      });
+      rail.innerHTML = h;
+      rail.addEventListener("click", function (e) {
+        var b = e.target.closest(".st"); if (!b) return;
+        e.stopPropagation(); api.seek(steps[+b.dataset.i].t + 0.001); api.play();
+      });
+      return api;
+    };
+
+    function build() {
+      tracks.forEach(function (m) {
+        Object.keys(m).forEach(function (k) {
+          var l = m[k]; l.sort(function (p, q) { return p.t0 - q.t0; });
+          var prev = k in DEF ? DEF[k] : 0;
+          l.forEach(function (w) { if (w.a === null) w.a = prev; prev = w.b; });
+        });
+      });
+      Object.keys(fns).forEach(function (k) { fns[k].sort(function (p, q) { return p.t0 - q.t0; }); });
+      built = true;
+    }
+    function val(l, t) {
+      var w = l[0];
+      for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+      if (t <= w.t0) return w.a;
+      var p = w.d > 0 ? clamp((t - w.t0) / w.d) : 1;
+      return w.a + (w.b - w.a) * w.e(p);
+    }
+
+    api.t = 0;
+    api.seek = function (t) {
+      if (!built) build();
+      t = ((t % dur) + dur) % dur; api.t = t;
+      tracks.forEach(function (m, el) {
+        var v = {}, k;
+        for (k in m) v[k] = val(m[k], t);
+        var x = "x" in v ? v.x : null, y = "y" in v ? v.y : null;
+        if (x !== null || y !== null || "s" in v || "r" in v) {
+          el.style.transform = "translate(" + (x || 0) + "px," + (y || 0) + "px) translate(-50%,-50%) rotate(" + (v.r || 0) + "deg) scale(" + ("s" in v ? v.s : 1) + ")";
+        }
+        if ("o" in v) { el.style.opacity = v.o; el.style.visibility = v.o < 0.004 ? "hidden" : "visible"; }
+        for (k in v) if (k.charCodeAt(0) === 45) el.style.setProperty(k, v[k]);
+      });
+      Object.keys(fns).forEach(function (k) {
+        var l = fns[k], w = l[0];
+        for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+        w.f(w.d > 0 ? clamp((t - w.t0) / w.d) : (t >= w.t0 ? 1 : 0), t);
+      });
+      // step rail and caption
+      var cur = 0;
+      for (var i = 0; i < steps.length; i++) if (steps[i].t <= t) cur = i;
+      var t0 = steps[cur].t, t1 = cur + 1 < steps.length ? steps[cur + 1].t : dur;
+      $(".rail .st").forEach(function (b, i) {
+        b.className = "st" + (i === cur ? " on" : i < cur ? " done" : "");
+        b.style.setProperty("--p", i === cur ? clamp((t - t0) / (t1 - t0)) : 0);
+      });
+      var cap = stage.querySelector(".cap");
+      if (cap.dataset.i !== String(cur)) {
+        cap.dataset.i = cur;
+        cap.innerHTML = "<b>" + steps[cur].cap + "</b>" + (steps[cur].sub ? "<span>" + steps[cur].sub + "</span>" : "");
+      }
+      var fin = clamp((t - t0) / 0.4), fout = clamp((t1 - t) / 0.3);
+      cap.style.opacity = Math.min(fin, fout);
+      cap.style.transform = "translateY(" + (1 - EASE.out(fin)) * 10 + "px)";
+      if (prog) prog.style.width = t / dur * 100 + "%";
+    };
+
+    // live playback
+    var raf = 0, last = 0, playing = false;
+    function tick(now) {
+      if (!playing) return;
+      api.seek(api.t + api.rate * Math.min(0.1, (now - last) / 1000)); last = now;
+      raf = requestAnimationFrame(tick);
+    }
+    function state() {
+      stage.classList.toggle("paused", !playing);
+      if (ctl) { ctl.classList.toggle("paused", !playing); ctl.querySelector(".pp").setAttribute("aria-label", playing ? "Pause" : "Play"); }
+    }
+    api.play = function () { if (playing) return; playing = true; state(); last = performance.now(); raf = requestAnimationFrame(tick); };
+    api.pause = function () { playing = false; state(); cancelAnimationFrame(raf); };
+    api.toggle = function () { playing ? api.pause() : api.play(); };
+
+    function controls() {
+      ctl = document.createElement("div"); ctl.className = "ctl";
+      ctl.innerHTML = '<button type="button" class="pp" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M5 2.5l8.5 5.5L5 13.5z"/></svg></button>' +
+        '<div class="track"><i></i></div>';
+      stage.parentNode.appendChild(ctl);
+      prog = ctl.querySelector(".track i");
+      ctl.querySelector(".pp").addEventListener("click", api.toggle);
+      var track = ctl.querySelector(".track"), drag = false;
+      function scrub(e) { var r = track.getBoundingClientRect(); api.seek(clamp((e.clientX - r.left) / r.width) * dur * 0.9999); }
+      track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); scrub(e); });
+      track.addEventListener("pointermove", function (e) { if (drag) scrub(e); });
+      track.addEventListener("pointerup", function () { drag = false; });
+      track.addEventListener("pointercancel", function () { drag = false; });
+    }
+    function fit() {
+      // data-crop="76" on the wrapper hides the stage's own header (used when the page already shows the family title)
+      var box = stage.parentNode, k = box.clientWidth / W, crop = +box.dataset.crop || 0;
+      stage.style.transform = "translateY(" + (-crop * k) + "px) scale(" + k + ")";
+      box.style.height = (H - crop) * k + (ctl ? ctl.offsetHeight : 0) + "px";
+    }
+    api.start = function () {
+      var capture = /[?&]capture/.test(location.search);
+      if (location.hash === "#embed") { stage.parentNode.dataset.crop = 84; document.documentElement.style.overflow = "hidden"; }
+      if (!capture) controls();
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(stage.parentNode); else window.addEventListener("resize", fit);
+      stage.addEventListener("click", api.toggle);
+      api.seek(0);
+      // for render.py: real seconds, i.e. the timeline at the chosen playback rate
+      window.__seek = function (s) { api.seek(s * api.rate); }; window.__dur = dur / api.rate;
+      var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      ready.then(function () {
+        window.__ready = true;
+        if (!capture) api.play();
+      });
+      return api;
+    };
+    return api;
+  };
+})();
+</script>
+<script>
+(function () {
+  var S1 = 0, S2 = 4.6, S3 = 14.2, S4 = 17.0, END = 26.6, OUT = END - 0.45;
+  var SCORE = 98.3;             // leaderboard score on D2.2 of the agent whose submission is shown (mean of its two runs)
+  var CAMS = window.D2_CAMS, NF = CAMS.n;
+  var stage = document.getElementById("stage");
+  var A = FamAnim(stage, END);
+  A.rate = 0.8;                 // plays a little slower than the timeline below is written
+
+  A.steps([
+    { t: S1, label: "Input", cap: "The agent gets photos of a moving scene, taken at many moments." },
+    { t: S2, label: "Develop", cap: "It writes code that recovers each object's shape, motion and look." },
+    { t: S3, label: "Submit", cap: "It submits the objects and how they move over time." },
+    { t: S4, label: "Evaluate", cap: "It is rendered at new viewpoints and moments and compared with the truth." }
+  ]);
+
+  var LX = 296, RX = 902, PY = 365;          // centres of the left panel and of the 3D view
+  var VS = 0.8, VX = 1236 - 334 * VS, VY = 156 + 209 * VS;   // step 4: the 3D view at 80 %, kept in the top right corner
+  var KV = 668 / CAMS.w;                     // overview pixels -> pixels of the 3D view
+  var VP = { k: VS * KV };                   // step 4: stage position of overview pixel (0,0) and scale
+  VP.x = VX - CAMS.w / 2 * VP.k; VP.y = VY - CAMS.h / 2 * VP.k;
+  function el(tag, cls, parent, before) { var e = document.createElement(tag); e.className = cls; parent.insertBefore(e, before || null); return e; }
+
+  /* ---- 1 · photos: one row per camera, one column per moment ---- */
+  var first = document.getElementById("ax"), NC = CAMS.in_t.length, i, r, c;
+  var gx = function (c) { return 226 + 170 * c; }, gy = function (r) { return 226 + 112 * r; };
+  for (r = 0; r < 3; r++) {
+    var rl = el("div", "a tag rl", stage, first); rl.textContent = "Camera " + (r + 1);
+    A.tw(rl, -1, 0, { x: 82, y: gy(r), o: 0 }).tw(rl, 0.25 + 0.08 * r, 0.4, { o: 1 }).tw(rl, S2, 0.3, { o: 0 });
+  }
+  for (c = 0; c < NC; c++) {
+    var tl = el("div", "a tag tl", stage, first); tl.textContent = CAMS.in_t[c].toFixed(2) + " s";
+    A.tw(tl, -1, 0, { x: gx(c), y: 556, o: 0 }).tw(tl, 0.5 + 0.42 * c, 0.4, { o: 1 }).tw(tl, S2, 0.3, { o: 0 });
+    for (r = 0; r < 3; r++) {
+      var d = el("div", "a tile ph", stage, first);
+      d.style.backgroundImage = "url(assets/in.webp)"; d.style.backgroundSize = NC * 100 + "% 300%";      // one sheet: 5 moments x 3 cameras
+      d.style.backgroundPosition = c * 100 / (NC - 1) + "% " + r * 50 + "%";
+      A.tw(d, 0.45 + 0.42 * c + 0.06 * r, 0.5, { x: [gx(c), gx(c)], y: [gy(r) + 22, gy(r)], s: [0.86, 1], o: [0, 1] });
+    }
+  }
+  A.tw("#ax", -1, 0, { x: 571, y: 530, o: 1, "--p": 0 }).tw("#ax", 0.45, 2.2, { "--p": 1 }, "inout").tw("#ax", S2, 0.3, { o: 0 });
+  A.tw("#given", -1, 0, { x: 1124, y: 356, o: 0 }).tw("#given", 1.7, 0.45, { o: 1 }).tw("#given", S2, 0.3, { o: 0 });
+  A.tw("#given .no", -1, 0, { "--o": 0 }).tw("#given .no", 2.7, 0.4, { "--o": 1 }, "out", 0.4);
+  // handed to the agent: the photos fly into the editor's title bar
+  A.tw(".ph", S2 + 0.25, 0.75, { x: 478, y: 176, s: 0.1 }, "inout", 0.015).tw(".ph", S2 + 0.7, 0.3, { o: 0 }, "out", 0.015);
+
+  /* ---- 2 · develop ---- */
+  A.tw("#ed", -1, 0, { x: LX, y: PY, o: 0 }).tw("#ed", S2 + 0.15, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#ed", S3, 0.35, { o: 0 });
+  A.tw("#vp", -1, 0, { x: RX, y: PY, o: 0 }).tw("#vp", S2 + 0.35, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#vp", S4 + 0.1, 0.7, { x: VX, y: VY, s: VS }, "inout").tw("#vp", OUT, 0.4, { o: 0 });
+  var LT = [1.1, 1.6, 3.0, 3.5, 4.1, 5.9, 6.4, 7.4, 7.9, 8.5, 9.0];           // seconds after S2 at which each line starts
+  var T_CAM = S2 + 0.8, T_Z = S2 + 1.5, DZ = 0.9;                               // input cameras shown; then the view moves in on the table
+  var T_G = S2 + 2.35, T_M = S2 + 3.6, T_COL = S2 + 6.5, T_P = S2 + 7.5, DM = 2.0;   // shapes appear, move (grey), get their colours, move again
+  A.$("#ed .ln").forEach(function (el, i) {
+    var t = el.querySelector(".t"), em = el.querySelector("em"), d = 0.012 * t.textContent.length + 0.08;
+    A.tw(t, -1, 0, { "--p": 0 }).tw(t, S2 + LT[i], d, { "--p": 1 }, "lin");
+    if (em) A.tw(em, -1, 0, { "--q": 0 }).tw(em, S2 + LT[i] + d + (i === 4 ? 0.9 : 0.12), 0.25, { "--q": 1 });
+  });
+  A.tw("#ed .bar b", -1, 0, { o: 0 }).tw("#ed .bar b", S2 + 0.85, 0.3, { o: 1 });
+
+  // the 3D view. Overview layer (#zm): the supplied table and track with the cameras around it; it is magnified onto the table,
+  // where the close-up layer (#tg) takes over: 65 renders of the submitted scene from t = 0 to 1.6 s, grey and in colour.
+  var zm = document.getElementById("zm"), fr = document.getElementById("fr"), NS = "http://www.w3.org/2000/svg", pe = [], pn = [], pf = [];
+  function frames(id, prefix) {
+    var g = document.getElementById(id), l = [];
+    for (var i = 0; i < NF; i++) { var im = document.createElement("img"); im.src = "assets/" + prefix + (i < 10 ? "0" : "") + i + ".webp"; im.alt = ""; im.style.opacity = 0; g.appendChild(im); l.push(im); }
+    l.last = -1; return l;
+  }
+  var fc = frames("gc", "c"), fk = frames("gk", "k");
+  function show(l, f) {                     // fractional frame f: cross-fade between neighbouring renders
+    var a = Math.min(NF - 2, Math.floor(f)), u = f - a, j;
+    if (a !== l.last) { for (j = 0; j < NF; j++) l[j].style.opacity = j === a || j === a + 1 ? 1 : 0; l[a + 1].style.zIndex = 1; l[a].style.zIndex = 0; l.last = a; }
+    l[a + 1].style.opacity = u;
+  }
+  function ramp(t, t0, d) { var p = (t - t0) / d; return p < 0 ? 0 : p > 1 ? 1 : p; }
+  function io(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function mk(cls) { var p = document.createElementNS(NS, "path"); p.setAttribute("class", cls); fr.appendChild(p); return p; }
+  function quad(c) { return "M" + c[1] + "L" + c[2] + "L" + c[3] + "L" + c[4] + "Z"; }
+  function wire(c) { return "M" + c[0] + "L" + c[1] + "M" + c[0] + "L" + c[2] + "M" + c[0] + "L" + c[3] + "M" + c[0] + "L" + c[4] + quad(c); }
+  CAMS.inp.forEach(function (c) { var p = mk("e"); p.setAttribute("d", wire(c)); pe.push(p); });
+  CAMS.nov.forEach(function (c) { var f = mk("nf"), p = mk("n"); f.setAttribute("d", quad(c)); p.setAttribute("d", wire(c)); pf.push(f); pn.push(p); });
+  var TV = [S4 + 0.9, S4 + 2.7, S4 + 4.5, S4 + 6.3];    // when each hidden view is sampled
+  var tm = document.getElementById("tm");
+  A.fn("view", 0, END, function (p, t) {
+    var q = io(ramp(t, T_Z, DZ)) - io(ramp(t, S4 + 0.1, 0.7)), z = Math.pow(CAMS.zoom, q);
+    var cx = CAMS.w / 2 + (CAMS.zc[0] - CAMS.w / 2) * q, cy = CAMS.h / 2 + (CAMS.zc[1] - CAMS.h / 2) * q;
+    zm.style.transform = "translate(" + (334 - cx * KV * z) + "px," + (209 - cy * KV * z) + "px) scale(" + z + ")";
+    var a = ramp(t, T_M, DM) * (NF - 1), b = ramp(t, T_P, DM) * (NF - 1), sec;
+    show(fc, a); show(fk, b);
+    if (t < T_COL + 0.25) sec = a * CAMS.dt; else if (t < TV[0] - 0.15) sec = b * CAMS.dt; else { sec = 0; TV.forEach(function (v, k) { if (t >= v - 0.15) sec = CAMS.held_t[k]; }); }
+    tm.textContent = "t = " + sec.toFixed(2) + " s";
+  });
+  A.tw("#tg", -1, 0, { o: 0 }).tw("#tg", T_Z + DZ - 0.2, 0.2, { o: 1 }).tw("#tg", S4 + 0.1, 0.25, { o: 0 });
+  A.tw("#gc", -1, 0, { o: 0 }).tw("#gc", T_G, 0.45, { o: 1 }).tw("#gc", T_COL + 0.6, 0.01, { o: 0 });
+  A.tw("#gk", -1, 0, { o: 0 }).tw("#gk", T_COL, 0.55, { o: 1 });
+  A.tw("#w16", -1, 0, { o: 0 }).tw("#w16", S3, 0.01, { o: 1 });
+  A.tw("#tm", -1, 0, { o: 0 }).tw("#tm", T_G, 0.4, { o: 1 });
+  A.tw("#lg1", -1, 0, { o: 0 }).tw("#lg1", T_CAM + 0.3, 0.4, { o: 1 }).tw("#lg1", T_Z + 0.2, 0.4, { o: 0 }).tw("#lg1", S4 + 0.6, 0.4, { o: 1 });
+  pe.forEach(function (el, j) { A.tw(el, -1, 0, { o: 0 }).tw(el, T_CAM + 0.18 * j, 0.35, { o: 1 }).tw(el, T_Z + 0.25, 0.45, { o: 0 }).tw(el, S4 + 0.5, 0.5, { o: 0.6 }); });
+
+  /* ---- 3 · submit ---- */
+  A.tw("#files", -1, 0, { x: LX, y: PY, o: 0 }).tw("#files", S3 + 0.3, 0.2, { o: 1 }).tw("#files", S4, 0.35, { o: 0 });
+  A.tw("#files .f", -1, 0, { "--o": 0 }).tw("#files .f", S3 + 0.5, 0.4, { "--o": 1 });
+  A.tw("#files .ok", -1, 0, { "--o": 0 }).tw("#files .ok", S3 + 1.6, 0.35, { "--o": 1 });
+
+  /* ---- 4 · evaluate ---- */
+  var NX = 199.5, GX = 526.5, MX = 363, TY = 278;
+  A.tw("#lb-nv", -1, 0, { x: NX, y: 172, o: 0 }).tw("#lb-nv", S4 + 0.5, 0.4, { o: 1 }).tw("#lb-nv", OUT, 0.4, { o: 0 });
+  A.tw("#lb-gt", -1, 0, { x: GX, y: 172, o: 0 }).tw("#lb-gt", S4 + 0.5, 0.4, { o: 1 }).tw("#lb-gt", OUT, 0.4, { o: 0 });
+  A.tw("#vs", -1, 0, { x: MX, y: TY, o: 0, s: 0.6 }).tw("#vs", TV[0] + 1.0, 0.3, { o: 1, s: 1 }, "back").tw("#vs", OUT, 0.4, { o: 0 });
+  A.tw("#vw", -1, 0, { x: MX, y: 392, o: 0 }).tw("#vw", TV[0], 0.3, { o: 1 }).tw("#vw", OUT, 0.4, { o: 0 });
+  A.tw("#lg2", -1, 0, { o: 0 }).tw("#lg2", TV[0], 0.4, { o: 1 });
+  var vwn = document.getElementById("vwn");
+  A.fn("vwn", 0, END, function (p, t) { var k = 0; TV.forEach(function (v, j) { if (t >= v) k = j; }); vwn.textContent = "Novel view " + (k + 1) + " / 4"; });
+  TV.forEach(function (tv, k) {
+    var c = CAMS.nov[k], sx = VP.x + VP.k * (c[1][0] + c[3][0]) / 2, sy = VP.y + VP.k * (c[1][1] + c[3][1]) / 2;
+    var nv = A.$(".nv")[k], gt = A.$(".gt")[k], dot = A.$("#vw i")[k], wk = A.$(".wk")[k];
+    A.tw(wk, -1, 0, { o: 0 }).tw(wk, tv - 0.15, 0.3, { o: 1 });                 // the 3D view jumps to the hidden moment
+    A.tw(pn[k], -1, 0, { o: 0, "--w": 0 }).tw(pn[k], tv, 0.3, { o: 1, "--w": 1 }).tw(pn[k], tv + 1.5, 0.4, { "--w": 0, o: k < 2 ? 1 : 0 });
+    A.tw(pf[k], -1, 0, { o: 0, "--w": 0 }).tw(pf[k], tv, 0.3, { o: 1, "--w": 1 }).tw(pf[k], tv + 1.5, 0.4, { "--w": 0, o: k < 2 ? 1 : 0 });
+    A.tw(nv, -1, 0, { x: sx, y: sy, s: 0.12, o: 0 }).tw(nv, tv + 0.3, 0.15, { o: 1 }).tw(nv, tv + 0.35, 0.7, { x: NX, y: TY, s: 1 }, "inout").tw(nv, OUT, 0.4, { o: 0 });
+    A.tw(gt, -1, 0, { x: GX + 30, y: TY, o: 0 }).tw(gt, tv + 0.95, 0.4, { x: GX, o: 1 }).tw(gt, OUT, 0.4, { o: 0 });
+    A.tw(dot, -1, 0, { "--on": 0 }).tw(dot, tv, 0.3, { "--on": 1 });
+  });
+  A.tw("#crit", -1, 0, { x: MX, y: 452, o: 0 }).tw("#crit", TV[0] + 0.6, 0.4, { o: 1 }).tw("#crit", OUT, 0.4, { o: 0 });
+  A.$(".chip").forEach(function (el, k) { A.tw(el, -1, 0, { "--on": 0 }).tw(el, TV[k] + 1.5, 0.3, { "--on": 1 }); });
+  A.tw("#score", -1, 0, { x: MX, y: 540, o: 0 }).tw("#score", TV[3] + 1.3, 0.4, { o: 1 }).tw("#score", OUT, 0.4, { o: 0 });
+  var sc = document.getElementById("sc");
+  A.fn("sc", TV[3] + 1.4, 1.0, function (p) { sc.textContent = (SCORE * (1 - Math.pow(1 - p, 3))).toFixed(1); });
+
+  A.start();
+})();
+</script>
+</body>
+</html>
