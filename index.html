@@ -152,22 +152,26 @@ section.block.alt{background:var(--sheet);border-block:1px solid var(--line)}
 /* ---------- leaderboard ---------- */
 .lb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
 
-/* results explorer: Overall, the four categories and the twelve task families; one of them is open at a time */
+/* results explorer: Overall, the four categories and the twelve task families; one of them is open at a time.
+   A family name always stays on one line: its size follows the column width, and narrow screens show the short name. */
 .xnav{margin-top:28px;display:grid;gap:10px}
-.xnav button{font:inherit;text-align:left;cursor:pointer;min-width:0;transition:background .15s,border-color .15s,color .15s}
-.x-all{--c:var(--ink);padding:12px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em}
-.xcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:6px 10px}
+.x-all,.x-cat,.x-fam{cursor:pointer;min-width:0;background:var(--card);transition:background .15s,border-color .15s,color .15s}
+.x-all,.x-cat{padding:12px 16px;border-radius:12px;font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.x-all{--c:var(--ink);text-align:center;border:1px solid var(--line-strong);color:var(--ink)}
+.x-cat{text-align:left;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));color:var(--c)}
+.xcols{container-type:inline-size;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:6px 10px}
 .xcol{--c:var(--c1);display:grid;grid-row:span 4;grid-template-rows:subgrid;min-width:0}
-.x-fam{align-items:center}
-.x-cat{padding:12px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:var(--card);color:var(--c);font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.02em}
-.x-fam{display:flex;gap:10px;align-items:baseline;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:14px}
-.x-fam .rn{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--c);min-width:2em;flex:none}
+.x-fam{display:flex;gap:8px;align-items:baseline;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink-2);
+  font-family:var(--f-body);font-size:clamp(11px,1.14cqw,14px);white-space:nowrap;overflow:hidden}
+.x-fam .rn{font-family:var(--f-mono);font-size:.85em;font-weight:500;color:var(--c);min-width:2.1em;flex:none}
+.x-fam .fl,.x-fam .fs{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.x-fam .fs{display:none}
 .xnav button:hover{border-color:var(--c)}
 .xnav button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#FFFFFF}
 .xnav button[aria-pressed="true"] .rn{color:#FFFFFF}
 .xnav button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-@media (max-width:900px){.xcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.x-cat{font-size:16px;padding:10px 12px}.x-fam{font-size:13px;padding:8px 10px;gap:6px}.x-fam .rn{min-width:1.6em;font-size:11px}}
+@media (max-width:1000px){.xcols{grid-template-columns:repeat(2,minmax(0,1fr))}.x-fam{font-size:14px}}
+@media (max-width:640px){.x-cat{font-size:16px;padding:10px 12px}.x-fam .fl{display:none}.x-fam .fs{display:block}}
 .xpanel{--c:var(--ink);margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
 .xhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 24px;flex-wrap:wrap;padding:20px 22px 16px}
 .xhead .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:500}
@@ -735,7 +739,7 @@ function buildX(){
   var h='<button type="button" class="x-all" data-x="all">Overall</button><div class="xcols">';
   D.cats.forEach(function(c){
     h+='<div class="xcol" style="--c:'+CAT_COLOR[c.id]+'"><button type="button" class="x-cat" data-x="'+c.id+'">'+c.name+'</button>'+
-      c.families.map(function(f){return '<button type="button" class="x-fam" data-x="'+f.id+'"><span class="rn">'+ROMAN[f.id]+'</span>'+f.name+'</button>'}).join("")+'</div>';
+      c.families.map(function(f){return '<button type="button" class="x-fam" data-x="'+f.id+'"><span class="rn">'+ROMAN[f.id]+'</span><span class="fl">'+f.name+'</span><span class="fs">'+f.short+'</span></button>'}).join("")+'</div>';
   });
   var nav=document.getElementById("xnav");nav.innerHTML=h+'</div>';
   nav.addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(b)xSelect(b.dataset.x)});
