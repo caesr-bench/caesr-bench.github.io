@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family IV · Intrinsic Dynamics Modeling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Shared look of the task-family animations. Tokens follow the project page. */
+:root{
+  --bg:#FFFFFF; --sheet:#F5F7F9; --ink:#101826; --ink-2:#2E3846; --muted:#5A6576; --faint:#8E98A6;
+  --line:#E6E9EE; --line-strong:#CDD4DC; --soft:#F1F3F6;
+  --c1:#2773A9; --c2:#B47326; --c3:#24897A; --c4:#7C599D; --c:var(--c1);
+  --f-display:"Inter Tight","Inter","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+.fam-anim{position:relative;width:100%;max-width:1280px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg);
+  font-family:var(--f-body);color:var(--ink);cursor:pointer;-webkit-font-smoothing:antialiased;user-select:none}
+.stage img{display:block}
+
+/* header */
+.hd{position:absolute;left:44px;right:44px;top:22px;display:flex;justify-content:space-between;align-items:baseline}
+.hd .k{font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:500}
+.hd h1{font-family:var(--f-display);font-size:27px;font-weight:600;letter-spacing:-.02em;margin:2px 0 0}
+.hd .ex{font-size:17px;color:var(--muted)}
+.hd .ex b{color:var(--ink-2);font-weight:600}
+
+/* step rail */
+.rail{position:absolute;left:44px;right:44px;top:92px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rail .st{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;border:0;border-radius:10px;
+  background:var(--soft);color:var(--faint);font:600 21px var(--f-display);letter-spacing:-.01em;cursor:pointer;text-align:left}
+.rail .st .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--faint);font:500 14px var(--f-mono)}
+.rail .st i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:rgba(255,255,255,.75)}
+.rail .st.done{background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.rail .st.done .n{color:var(--c)}
+.rail .st.on{background:var(--c);color:#fff}
+.rail .st.on .n{color:var(--c)}
+
+/* caption */
+.cap{position:absolute;left:44px;right:44px;top:628px;text-align:center}
+.cap b{display:block;font:600 33px/1.2 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+.cap span{display:block;margin-top:8px;font-size:21px;color:var(--muted)}
+
+/* animated elements: x/y give the centre in stage pixels */
+.a{position:absolute;left:0;top:0;will-change:transform,opacity}
+.tile{border-radius:12px;overflow:hidden;background:#3c3c3c;box-shadow:0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tag{font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* control bar under the stage (live page only; not part of the captured frames); it takes the colour --c of the .fam-anim wrapper */
+.ctl{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl .pp{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--c);color:#fff;cursor:pointer}
+.ctl .pp:hover{background:color-mix(in srgb,var(--c) 86%,#000)}
+.ctl .pp:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ctl .pp svg{width:16px;height:16px;fill:currentColor}
+.ctl .i-play,.ctl.paused .i-pause{display:none}
+.ctl.paused .i-play{display:block}
+.ctl .track{flex:1;min-width:0;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none;
+  background:linear-gradient(var(--soft),var(--soft)) center/100% 6px no-repeat}
+.ctl .track i{display:block;height:6px;width:0;border-radius:3px;background:var(--c)}
+</style>
+<style>
+/* 1 · input: first the five tasks of the family, then the recordings of the example */
+.spc{width:216px}
+.spc .tile{width:216px;height:220px;border:1px solid var(--line);box-shadow:0 0 0 calc(var(--sel,0)*4px) var(--c),0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.spc b{display:block;margin-top:12px;text-align:center;font:600 20px var(--f-display);letter-spacing:-.01em;color:var(--ink-2)}
+.spc i{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:99px;background:var(--c);color:#fff;font:600 15px var(--f-display);font-style:normal;opacity:var(--sel,0)}
+.dm{width:196px;height:196px;background-color:#d9dadc;background-repeat:no-repeat}
+.sq{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat}
+.fa{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fa path{fill:none;stroke:#E4572E;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fa path.h{fill:#E4572E;stroke-width:1.5}
+#given{width:290px}
+#given .tag{display:block;margin-bottom:10px}
+#given .big{font:600 34px/1.1 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+#given .sm{font:500 19px var(--f-display);color:var(--muted);margin:8px 0 34px}
+#given .sm i{display:inline-block;width:22px;height:4px;border-radius:2px;background:#E4572E;vertical-align:middle;margin:0 6px 3px 0}
+#given .no{display:flex;align-items:center;gap:12px;margin-top:12px;font:500 23px var(--f-display);color:var(--ink-2);
+  opacity:var(--o,0);transform:translateX(calc((1 - var(--o,0))*14px))}
+#given .no svg{width:26px;height:26px;color:#C2483A;flex:none}
+
+/* 2 · develop: editor on the left; on the right a recording next to the agent's simulator, driven by the same forces */
+#ed{width:504px;height:418px;border-radius:14px;background:#111A28;color:#D6DEE9;box-shadow:0 10px 30px rgba(16,24,38,.18);overflow:hidden}
+#ed .bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;background:#1B2637;font:500 14px var(--f-mono);color:#8FA0B5}
+#ed .bar i{width:10px;height:10px;border-radius:50%;background:#3A485C}
+#ed .bar span{margin-left:8px}
+#ed .bar b{margin-left:auto;display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:99px;background:#26344A;color:#C9D6E6;font-weight:500}
+#ed .bar b svg{width:16px;height:13px}
+#ed .ln{height:30px;padding:0 18px;display:flex;align-items:center;font:400 15.5px var(--f-mono);white-space:pre}
+#ed .ln:nth-child(2){margin-top:9px}
+#ed .ln .t{display:inline-block;clip-path:inset(0 calc((1 - var(--p,0))*100%) 0 0)}
+#ed .ln.c{color:#7F93AB}
+#ed .ln.c .t{color:#8FB6DC}
+#ed .ln em{font-style:normal;color:#7BD3A6;margin-left:auto;opacity:var(--q,0)}
+#ed .ln u{text-decoration:none;color:#E8C27A}
+
+#vp{width:668px;height:418px;border-radius:14px;background:#0E141D;overflow:hidden;box-shadow:0 10px 30px rgba(16,24,38,.18)}
+#vp .pn{position:absolute;top:16px;width:306px;height:306px;border-radius:10px;overflow:hidden;background:#d9dadc}
+#vp #pa{left:20px}#vp #pb{left:342px;background:#0E141D;box-shadow:inset 0 0 0 1px #26344A}
+#vp .pn img{position:absolute;inset:0;width:100%;height:100%}
+#vp .lg{position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:99px;background:rgba(14,20,29,.78);color:#fff;font:500 15px var(--f-body);white-space:nowrap}
+#fc{position:absolute;left:20px;top:334px;width:628px;height:72px}
+#fc svg{position:absolute;left:118px;top:0;width:510px;height:72px;overflow:visible}
+#fc span{position:absolute;left:0;top:24px;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#8FA0B5}
+#fc .ax{stroke:#3A485C;stroke-width:1.5}
+#fc .cv{fill:none;stroke:#E4572E;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#fc .ph{stroke:#fff;stroke-width:2}
+#fc circle{fill:#fff}
+
+/* 3 · submission */
+#files{width:504px;display:grid;gap:14px}
+#files .f{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--sheet);border:1px solid var(--line);opacity:var(--o,0);
+  transform:translateY(calc((1 - var(--o,0))*10px))}
+#files .f svg{width:36px;height:36px;color:var(--c)}
+#files .f b{display:block;font:500 21px var(--f-mono);color:var(--ink)}
+#files .f span{display:block;font-size:18px;color:var(--muted);margin-top:2px}
+#files .f ul{margin:8px 0 0;padding:0;list-style:none;font-size:18px;color:var(--muted);line-height:1.5}
+#files .f{align-items:start}
+#files .ok{justify-self:start;padding:10px 18px;border-radius:99px;background:var(--c);color:#fff;font:600 19px var(--f-display);opacity:var(--o,0)}
+
+/* 4 · evaluation: a case with forces the agent never saw */
+.ev{width:560px;height:252px;border-radius:12px;background-color:#d9dadc;background-repeat:no-repeat}
+.lb{white-space:nowrap}
+.lb b{font:600 22px var(--f-display);color:var(--ink)}
+#vs{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--line-strong);font:600 15px var(--f-display);color:var(--muted)}
+#lgd{display:flex;align-items:center;gap:9px;font-size:19px;color:var(--muted);white-space:nowrap}
+#lgd i{width:14px;height:14px;border-radius:4px;background:#D453B4}
+#score{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+#score span{font-size:20px;color:var(--muted)}
+#score b{font:700 56px var(--f-display);letter-spacing:-.03em;color:var(--c);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-img" viewBox="0 0 16 13"><rect x=".8" y=".8" width="14.4" height="11.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 10.5 6 6.5l2.6 2.6 1.8-1.7 3 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-no" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 8.5l9 9m0-9-9 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 36 36"><path d="M8 3h13l8 8v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M21 3v8h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 18 18"><path d="M3 9.5 7.2 13.5 15 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="fam-anim" style="--c:var(--c2)"><div class="stage" id="stage">
+  <div class="hd">
+    <div><div class="k">Simulation · Family IV</div><h1>Intrinsic Dynamics Modeling</h1></div>
+    <div class="ex">Example task <b>D4.1 · Plant bending under force</b></div>
+  </div>
+  <div class="rail"></div>
+  <div class="cap"></div>
+
+  <!-- 1 · input. Every task of the family is a different physical system; one of them is the example -->
+  <div class="a spc"><div class="tile"><img src="assets/sp0.webp" alt=""></div><i>Example</i><b>Plant</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp1.webp" alt=""></div><b>Pneumatic platform</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp2.webp" alt=""></div><b>Cloth</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp3.webp" alt=""></div><b>Water and pistons</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp4.webp" alt=""></div><b>Gyroscopes</b></div>
+  <!-- the six public recordings of the example (tiles are created by the script): the plant is pushed, the push is known -->
+  <div class="a" id="given">
+    <span class="tag">Given</span>
+    <div class="big">6 recordings</div>
+    <div class="sm"><i></i>each with the applied force</div>
+    <span class="tag">Not given</span>
+    <div class="no"><svg><use href="#i-no"/></svg>how stiff the plant is</div>
+    <div class="no"><svg><use href="#i-no"/></svg>how its motion dies out</div>
+  </div>
+
+  <!-- 2 · development -->
+  <div class="a" id="ed">
+    <div class="bar"><i></i><i></i><i></i><span>agent · 60 min · offline</span><b><svg><use href="#i-img"/></svg>6 recordings</b></div>
+    <div class="ln c"><span class="t"># 1  a physical model of the plant</span></div>
+    <div class="ln"><span class="t">mesh  = tetrahedralize(shape)</span><em>✓ 38,955 cells</em></div>
+    <div class="ln"><span class="t">model = Elastic(mesh, stiffness, damping)</span></div>
+    <div class="ln c"><span class="t"># 2  how did it move in the recordings?</span></div>
+    <div class="ln"><span class="t">tracks = track_points(videos, cameras)</span></div>
+    <div class="ln c"><span class="t"># 3  tune until the simulation matches</span></div>
+    <div class="ln"><span class="t">sim    = model.run(recording.forces)</span></div>
+    <div class="ln"><span class="t">error  = distance(sim, tracks)</span></div>
+    <div class="ln"><span class="t">params = minimize(error)</span><em>✓ calibrated</em></div>
+    <div class="ln"><span class="t">$ <u>c2_tools</u> package-check</span><em>✓ valid</em></div>
+    <div class="ln"><span class="t">$ <u>submit</u></span><em>✓ accepted</em></div>
+  </div>
+  <div class="a" id="vp">
+    <div class="pn" id="pa"><div class="sq" id="qa"></div><svg class="fa" viewBox="0 0 100 100"></svg><div class="lg">Recording</div></div>
+    <div class="pn" id="pb"><img id="mesh" src="assets/mesh.webp" alt=""><div class="sq" id="qb"></div><svg class="fa" viewBox="0 0 100 100"></svg><div class="lg">Agent's simulator</div></div>
+    <div id="fc"><span>Applied force</span><svg viewBox="0 0 510 72"><line class="ax" x1="0" y1="38" x2="510" y2="38"/><path class="cv" id="cv"/><line class="ph" id="phl" y1="2" y2="70"/><circle id="phd" r="5"/></svg></div>
+  </div>
+
+  <!-- 3 · submission -->
+  <div class="a" id="files">
+    <div class="f"><svg><use href="#i-file"/></svg><div><b>simulator</b><ul><li>forces in, motion out</li><li>main.py · physics.py · model.npz …</li></ul></div></div>
+    <div class="ok">✓ Submitted</div>
+  </div>
+
+  <!-- 4 · evaluation: the simulator is run with forces it has never seen, and compared with what the plant really does -->
+  <div class="a lb" id="lb-s"><b>Simulated</b></div>
+  <div class="a lb" id="lb-t"><b>True motion</b></div>
+  <div class="a tile ev" id="ev-s"></div>
+  <div class="a tile ev" id="ev-t"></div>
+  <div class="a" id="vs">vs</div>
+  <div class="a" id="lgd"><i></i>pink: where the true plant is</div>
+  <div class="a" id="score"><span>Score</span><b id="sc">0.0</b><span>/ 100 · 12 unseen cases</span></div>
+</div></div>
+
+<script>
+window.D4={"dt":0.04,"demos":[{"id":"demo_stem_bend_01","loads":[{"c":[0.5932,0.5132],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.1089,0.0395],[0.2177,0.0791],[0.3266,0.1186],[0.4355,0.1581],[0.5443,0.1976],[0.6532,0.2372],[0.7621,0.2767],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.8165,0.2965],[0.7566,0.2747],[0.6968,0.253],[0.6369,0.2312],[0.577,0.2095],[0.5171,0.1878],[0.4573,0.166],[0.3974,0.1443],[0.3464,0.1258],[0.3044,0.1105],[0.2625,0.0953],[0.2205,0.08],[0.1785,0.0648],[0.1365,0.0496],[0.0945,0.0343],[0.0525,0.0191],[0.0105,0.0038],[-0.0455,-0.0165],[-0.1061,-0.0385],[-0.1668,-0.0606],[-0.2275,-0.0826],[-0.2881,-0.1046],[-0.3488,-0.1266],[-0.4094,-0.1487],[-0.4701,-0.1707],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.5307,-0.1927],[-0.4777,-0.1734],[-0.4246,-0.1542],[-0.3715,-0.1349],[-0.3184,-0.1156],[-0.2654,-0.0964],[-0.2123,-0.0771],[-0.1592,-0.0578],[-0.1061,-0.0385],[-0.0531,-0.0193],[0.0,0.0],[0.0653,0.0237],[0.1306,0.0474],[0.196,0.0712],[0.2613,0.0949],[0.3266,0.1186],[0.3919,0.1423],[0.4573,0.166],[0.4899,0.1779],[0.4899,0.1779],[0.4899,0.1779],[0.4899,0.1779],[0.4899,0.1779],[0.4899,0.1779],[0.4899,0.1779],[0.4899,0.1779],[0.4246,0.1542],[0.3593,0.1304],[0.2939,0.1067],[0.2286,0.083],[0.1633,0.0593],[0.098,0.0356],[0.0327,0.0119],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.127,0.255,0.382,0.51,0.637,0.765,0.892,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.956,0.886,0.816,0.746,0.676,0.606,0.535,0.465,0.406,0.357,0.307,0.258,0.209,0.16,0.111,0.061,0.012,0.053,0.124,0.195,0.266,0.337,0.408,0.479,0.551,0.622,0.622,0.622,0.622,0.622,0.622,0.622,0.622,0.622,0.622,0.622,0.559,0.497,0.435,0.373,0.311,0.249,0.186,0.124,0.062,0.0,0.076,0.153,0.229,0.306,0.382,0.459,0.535,0.574,0.574,0.574,0.574,0.574,0.574,0.574,0.574,0.497,0.421,0.344,0.268,0.191,0.115,0.038,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}],"n":26,"cols":13,"rows":2},{"id":"demo_local_bend_01","loads":[{"c":[0.3375,0.429],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-0.1104,-0.0421],[-0.2209,-0.0842],[-0.3313,-0.1264],[-0.4418,-0.1685],[-0.5522,-0.2106],[-0.6627,-0.2527],[-0.7731,-0.2948],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.8284,-0.3159],[-0.7676,-0.2927],[-0.7069,-0.2696],[-0.6461,-0.2464],[-0.5854,-0.2232],[-0.5246,-0.2001],[-0.4639,-0.1769],[-0.4031,-0.1537],[-0.3515,-0.134],[-0.3089,-0.1178],[-0.2663,-0.1015],[-0.2237,-0.0853],[-0.1811,-0.069],[-0.1385,-0.0528],[-0.0959,-0.0366],[-0.0533,-0.0203],[-0.0107,-0.0041],[0.0462,0.0176],[0.1077,0.0411],[0.1692,0.0645],[0.2308,0.088],[0.2923,0.1115],[0.3538,0.1349],[0.4154,0.1584],[0.4769,0.1819],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.5384,0.2053],[0.4846,0.1848],[0.4307,0.1643],[0.3769,0.1437],[0.3231,0.1232],[0.2692,0.1027],[0.2154,0.0821],[0.1615,0.0616],[0.1077,0.0411],[0.0538,0.0205],[-0.0,-0.0],[-0.0663,-0.0253],[-0.1325,-0.0505],[-0.1988,-0.0758],[-0.2651,-0.1011],[-0.3313,-0.1264],[-0.3976,-0.1516],[-0.4639,-0.1769],[-0.497,-0.1895],[-0.497,-0.1895],[-0.497,-0.1895],[-0.497,-0.1895],[-0.497,-0.1895],[-0.497,-0.1895],[-0.497,-0.1895],[-0.497,-0.1895],[-0.4307,-0.1643],[-0.3645,-0.139],[-0.2982,-0.1137],[-0.2319,-0.0885],[-0.1657,-0.0632],[-0.0994,-0.0379],[-0.0331,-0.0126],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.083,0.166,0.249,0.332,0.416,0.499,0.582,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.623,0.578,0.532,0.486,0.441,0.395,0.349,0.303,0.265,0.232,0.2,0.168,0.136,0.104,0.072,0.04,0.008,0.035,0.081,0.127,0.174,0.22,0.266,0.313,0.359,0.405,0.405,0.405,0.405,0.405,0.405,0.405,0.405,0.405,0.405,0.405,0.365,0.324,0.284,0.243,0.203,0.162,0.122,0.081,0.041,0.0,0.05,0.1,0.15,0.199,0.249,0.299,0.349,0.374,0.374,0.374,0.374,0.374,0.374,0.374,0.374,0.324,0.274,0.224,0.175,0.125,0.075,0.025,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}],"n":26,"cols":13,"rows":2},{"id":"demo_torsion_02","loads":[{"c":[0.3375,0.429],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-0.0973,-0.0223],[-0.1946,-0.0446],[-0.2919,-0.0669],[-0.3892,-0.0892],[-0.4865,-0.1115],[-0.5838,-0.1338],[-0.6811,-0.1561],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.7297,-0.1673],[-0.6762,-0.155],[-0.6227,-0.1427],[-0.5692,-0.1305],[-0.5157,-0.1182],[-0.4622,-0.1059],[-0.4087,-0.0937],[-0.3551,-0.0814],[-0.3096,-0.071],[-0.2721,-0.0624],[-0.2346,-0.0538],[-0.197,-0.0452],[-0.1595,-0.0366],[-0.122,-0.028],[-0.0844,-0.0194],[-0.0469,-0.0108],[-0.0094,-0.0022],[0.0407,0.0093],[0.0949,0.0217],[0.1491,0.0342],[0.2033,0.0466],[0.2575,0.059],[0.3117,0.0714],[0.3659,0.0839],[0.4201,0.0963],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4743,0.1087],[0.4269,0.0978],[0.3795,0.087],[0.332,0.0761],[0.2846,0.0652],[0.2372,0.0544],[0.1897,0.0435],[0.1423,0.0326],[0.0949,0.0217],[0.0474,0.0109],[-0.0,-0.0],[-0.0584,-0.0134],[-0.1168,-0.0268],[-0.1751,-0.0401],[-0.2335,-0.0535],[-0.2919,-0.0669],[-0.3503,-0.0803],[-0.4087,-0.0937],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.4378,-0.1004],[-0.3795,-0.087],[-0.3211,-0.0736],[-0.2627,-0.0602],[-0.2043,-0.0468],[-0.1459,-0.0335],[-0.0876,-0.0201],[-0.0292,-0.0067],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.071,0.143,0.214,0.285,0.357,0.428,0.499,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.496,0.457,0.417,0.378,0.339,0.3,0.26,0.227,0.199,0.172,0.144,0.117,0.089,0.062,0.034,0.007,0.03,0.07,0.109,0.149,0.189,0.229,0.268,0.308,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.313,0.278,0.243,0.209,0.174,0.139,0.104,0.07,0.035,0.0,0.043,0.086,0.128,0.171,0.214,0.257,0.3,0.321,0.321,0.321,0.321,0.321,0.321,0.321,0.321,0.278,0.235,0.193,0.15,0.107,0.064,0.021,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"c":[0.7591,0.6051],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0973,0.0223],[0.1946,0.0446],[0.2919,0.0669],[0.3892,0.0892],[0.4865,0.1115],[0.5838,0.1338],[0.6811,0.1561],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.7297,0.1673],[0.6762,0.155],[0.6227,0.1427],[0.5692,0.1305],[0.5157,0.1182],[0.4622,0.1059],[0.4087,0.0937],[0.3551,0.0814],[0.3096,0.071],[0.2721,0.0624],[0.2346,0.0538],[0.197,0.0452],[0.1595,0.0366],[0.122,0.028],[0.0844,0.0194],[0.0469,0.0108],[0.0094,0.0022],[-0.0407,-0.0093],[-0.0949,-0.0217],[-0.1491,-0.0342],[-0.2033,-0.0466],[-0.2575,-0.059],[-0.3117,-0.0714],[-0.3659,-0.0839],[-0.4201,-0.0963],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4743,-0.1087],[-0.4269,-0.0978],[-0.3795,-0.087],[-0.332,-0.0761],[-0.2846,-0.0652],[-0.2372,-0.0544],[-0.1897,-0.0435],[-0.1423,-0.0326],[-0.0949,-0.0217],[-0.0474,-0.0109],[0.0,0.0],[0.0584,0.0134],[0.1168,0.0268],[0.1751,0.0401],[0.2335,0.0535],[0.2919,0.0669],[0.3503,0.0803],[0.4087,0.0937],[0.4378,0.1004],[0.4378,0.1004],[0.4378,0.1004],[0.4378,0.1004],[0.4378,0.1004],[0.4378,0.1004],[0.4378,0.1004],[0.4378,0.1004],[0.3795,0.087],[0.3211,0.0736],[0.2627,0.0602],[0.2043,0.0468],[0.1459,0.0335],[0.0876,0.0201],[0.0292,0.0067],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.071,0.143,0.214,0.285,0.357,0.428,0.499,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.535,0.496,0.457,0.417,0.378,0.339,0.3,0.26,0.227,0.199,0.172,0.144,0.117,0.089,0.062,0.034,0.007,0.03,0.07,0.109,0.149,0.189,0.229,0.268,0.308,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.348,0.313,0.278,0.243,0.209,0.174,0.139,0.104,0.07,0.035,0.0,0.043,0.086,0.128,0.171,0.214,0.257,0.3,0.321,0.321,0.321,0.321,0.321,0.321,0.321,0.321,0.278,0.235,0.193,0.15,0.107,0.064,0.021,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}],"n":26,"cols":13,"rows":2},{"id":"demo_stem_bend_02","loads":[{"c":[0.5932,0.5132],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.2209,0.0116],[0.4418,0.0232],[0.6627,0.0348],[0.8836,0.0463],[1.1045,0.0579],[1.3254,0.0695],[1.5463,0.0811],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.6567,0.0869],[1.5352,0.0805],[1.4137,0.0741],[1.2922,0.0678],[1.1707,0.0614],[1.0492,0.055],[0.9278,0.0487],[0.8063,0.0423],[0.7029,0.0369],[0.6177,0.0324],[0.5325,0.0279],[0.4473,0.0235],[0.3621,0.019],[0.2769,0.0145],[0.1917,0.0101],[0.1065,0.0056],[0.0213,0.0011],[-0.0923,-0.0048],[-0.2154,-0.0113],[-0.3384,-0.0178],[-0.4615,-0.0242],[-0.5846,-0.0307],[-0.7076,-0.0371],[-0.8307,-0.0436],[-0.9538,-0.05],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-1.0769,-0.0565],[-0.9692,-0.0508],[-0.8615,-0.0452],[-0.7538,-0.0395],[-0.6461,-0.0339],[-0.5384,-0.0282],[-0.4307,-0.0226],[-0.3231,-0.0169],[-0.2154,-0.0113],[-0.1077,-0.0056],[0.0,0.0],[0.1325,0.007],[0.2651,0.0139],[0.3976,0.0209],[0.5301,0.0278],[0.6627,0.0348],[0.7952,0.0417],[0.9278,0.0487],[0.994,0.0521],[0.994,0.0521],[0.994,0.0521],[0.994,0.0521],[0.994,0.0521],[0.994,0.0521],[0.994,0.0521],[0.994,0.0521],[0.8615,0.0452],[0.729,0.0382],[0.5964,0.0313],[0.4639,0.0243],[0.3313,0.0174],[0.1988,0.0104],[0.0663,0.0035],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.165,0.331,0.496,0.662,0.827,0.993,1.158,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.241,1.15,1.059,0.968,0.877,0.786,0.695,0.604,0.526,0.463,0.399,0.335,0.271,0.207,0.144,0.08,0.016,0.069,0.161,0.253,0.346,0.438,0.53,0.622,0.714,0.806,0.806,0.806,0.806,0.806,0.806,0.806,0.806,0.806,0.806,0.806,0.726,0.645,0.564,0.484,0.403,0.323,0.242,0.161,0.081,0.0,0.099,0.199,0.298,0.397,0.496,0.596,0.695,0.744,0.744,0.744,0.744,0.744,0.744,0.744,0.744,0.645,0.546,0.447,0.347,0.248,0.149,0.05,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}],"n":26,"cols":13,"rows":2},{"id":"demo_local_bend_02","loads":[{"c":[0.7564,0.1869],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0521,-0.015],[0.1041,-0.03],[0.1562,-0.045],[0.2083,-0.06],[0.2603,-0.0751],[0.3124,-0.0901],[0.3645,-0.1051],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3905,-0.1126],[0.3619,-0.1043],[0.3332,-0.0961],[0.3046,-0.0878],[0.276,-0.0796],[0.2473,-0.0713],[0.2187,-0.0631],[0.19,-0.0548],[0.1657,-0.0478],[0.1456,-0.042],[0.1255,-0.0362],[0.1054,-0.0304],[0.0854,-0.0246],[0.0653,-0.0188],[0.0452,-0.013],[0.0251,-0.0072],[0.005,-0.0014],[-0.0218,0.0063],[-0.0508,0.0146],[-0.0798,0.023],[-0.1088,0.0314],[-0.1378,0.0397],[-0.1668,0.0481],[-0.1958,0.0565],[-0.2248,0.0648],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2538,0.0732],[-0.2284,0.0659],[-0.2031,0.0585],[-0.1777,0.0512],[-0.1523,0.0439],[-0.1269,0.0366],[-0.1015,0.0293],[-0.0761,0.022],[-0.0508,0.0146],[-0.0254,0.0073],[0.0,-0.0],[0.0312,-0.009],[0.0625,-0.018],[0.0937,-0.027],[0.125,-0.036],[0.1562,-0.045],[0.1874,-0.054],[0.2187,-0.0631],[0.2343,-0.0676],[0.2343,-0.0676],[0.2343,-0.0676],[0.2343,-0.0676],[0.2343,-0.0676],[0.2343,-0.0676],[0.2343,-0.0676],[0.2343,-0.0676],[0.2031,-0.0585],[0.1718,-0.0495],[0.1406,-0.0405],[0.1093,-0.0315],[0.0781,-0.0225],[0.0469,-0.0135],[0.0156,-0.0045],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.039,0.079,0.118,0.157,0.197,0.236,0.275,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.295,0.273,0.252,0.23,0.208,0.187,0.165,0.143,0.125,0.11,0.095,0.08,0.064,0.049,0.034,0.019,0.004,0.016,0.038,0.06,0.082,0.104,0.126,0.148,0.17,0.192,0.192,0.192,0.192,0.192,0.192,0.192,0.192,0.192,0.192,0.192,0.172,0.153,0.134,0.115,0.096,0.077,0.057,0.038,0.019,0.0,0.024,0.047,0.071,0.094,0.118,0.141,0.165,0.177,0.177,0.177,0.177,0.177,0.177,0.177,0.177,0.153,0.13,0.106,0.083,0.059,0.035,0.012,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}],"n":26,"cols":13,"rows":2},{"id":"demo_coupled_rate_02","loads":[{"c":[0.5932,0.5132],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0323,0.0143],[0.0753,0.0334],[0.1183,0.0524],[0.1614,0.0715],[0.2044,0.0905],[0.2474,0.1096],[0.2905,0.1287],[0.3335,0.1477],[0.3765,0.1668],[0.4196,0.1859],[0.4626,0.2049],[0.5056,0.224],[0.5486,0.243],[0.5917,0.2621],[0.5917,0.2621],[0.5917,0.2621],[0.5917,0.2621],[0.5917,0.2621],[0.5917,0.2621],[0.5917,0.2621],[0.5917,0.2621],[0.5656,0.2506],[0.5136,0.2275],[0.4615,0.2044],[0.4094,0.1814],[0.3574,0.1583],[0.3053,0.1352],[0.2556,0.1132],[0.213,0.0944],[0.1704,0.0755],[0.1278,0.0566],[0.0852,0.0377],[0.0426,0.0189],[0.0,0.0],[-0.0615,-0.0273],[-0.1231,-0.0545],[-0.1846,-0.0818],[-0.2461,-0.109],[-0.3077,-0.1363],[-0.3692,-0.1635],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3846,-0.1704],[-0.3461,-0.1533],[-0.3077,-0.1363],[-0.2692,-0.1193],[-0.2308,-0.1022],[-0.1923,-0.0852],[-0.1538,-0.0681],[-0.1154,-0.0511],[-0.0769,-0.0341],[-0.0385,-0.017],[0.0,0.0],[0.0947,0.0419],[0.1893,0.0839],[0.284,0.1258],[0.355,0.1573],[0.355,0.1573],[0.355,0.1573],[0.355,0.1573],[0.355,0.1573],[0.355,0.1573],[0.3399,0.1506],[0.3097,0.1372],[0.2795,0.1238],[0.2493,0.1104],[0.219,0.097],[0.1888,0.0836],[0.1586,0.0703],[0.1284,0.0569],[0.0982,0.0435],[0.068,0.0301],[0.0378,0.0167],[0.0076,0.0033],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.042,0.097,0.153,0.208,0.264,0.319,0.375,0.43,0.486,0.541,0.597,0.652,0.708,0.763,0.763,0.763,0.763,0.763,0.763,0.763,0.763,0.73,0.662,0.595,0.528,0.461,0.394,0.33,0.275,0.22,0.165,0.11,0.055,0.0,0.079,0.159,0.238,0.317,0.397,0.476,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.496,0.446,0.397,0.347,0.298,0.248,0.198,0.149,0.099,0.05,0.0,0.122,0.244,0.366,0.458,0.458,0.458,0.458,0.458,0.458,0.438,0.399,0.36,0.322,0.283,0.244,0.205,0.166,0.127,0.088,0.049,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"c":[0.3375,0.429],"f":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-0.0165,-0.0064],[-0.0384,-0.0148],[-0.0604,-0.0233],[-0.0823,-0.0318],[-0.1042,-0.0403],[-0.1262,-0.0487],[-0.1481,-0.0572],[-0.1701,-0.0657],[-0.192,-0.0742],[-0.214,-0.0827],[-0.2359,-0.0911],[-0.2579,-0.0996],[-0.2798,-0.1081],[-0.3018,-0.1166],[-0.3956,-0.1528],[-0.4895,-0.1891],[-0.5834,-0.2254],[-0.6773,-0.2616],[-0.7712,-0.2979],[-0.865,-0.3342],[-0.9589,-0.3704],[-1.0059,-0.3886],[-1.0059,-0.3886],[-1.0059,-0.3886],[-1.0059,-0.3886],[-1.0059,-0.3886],[-1.0059,-0.3886],[-0.9777,-0.3777],[-0.865,-0.3342],[-0.7524,-0.2906],[-0.6397,-0.2471],[-0.5271,-0.2036],[-0.4144,-0.1601],[-0.3018,-0.1166],[-0.2052,-0.0793],[-0.1086,-0.042],[-0.0121,-0.0047],[0.0845,0.0326],[0.1811,0.0699],[0.2776,0.1072],[0.3237,0.125],[0.353,0.1363],[0.3822,0.1477],[0.4115,0.159],[0.4407,0.1703],[0.47,0.1816],[0.4993,0.1929],[0.5285,0.2042],[0.5578,0.2155],[0.5871,0.2268],[0.6163,0.2381],[0.6456,0.2494],[0.6748,0.2607],[0.7041,0.272],[0.6739,0.2603],[0.6437,0.2487],[0.6136,0.237],[0.5834,0.2254],[0.5532,0.2137],[0.523,0.202],[0.4929,0.1904],[0.4627,0.1787],[0.4325,0.1671],[0.4023,0.1554],[0.2146,0.0829],[0.0268,0.0104],[-0.1609,-0.0622],[-0.3149,-0.1216],[-0.3674,-0.1419],[-0.4198,-0.1622],[-0.4723,-0.1825],[-0.5248,-0.2027],[-0.5773,-0.223],[-0.5864,-0.2265],[-0.5522,-0.2133],[-0.5179,-0.2001],[-0.4837,-0.1868],[-0.4494,-0.1736],[-0.4152,-0.1604],[-0.3809,-0.1472],[-0.3467,-0.1339],[-0.3125,-0.1207],[-0.2782,-0.1075],[-0.244,-0.0942],[-0.2097,-0.081],[-0.1839,-0.0711],[-0.1609,-0.0622],[-0.1379,-0.0533],[-0.115,-0.0444],[-0.092,-0.0355],[-0.069,-0.0266],[-0.046,-0.0178],[-0.023,-0.0089],[0.0,0.0]],"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.012,0.029,0.045,0.062,0.079,0.095,0.112,0.128,0.145,0.161,0.178,0.194,0.211,0.227,0.298,0.369,0.44,0.511,0.581,0.652,0.723,0.758,0.758,0.758,0.758,0.758,0.758,0.737,0.652,0.567,0.482,0.397,0.312,0.227,0.155,0.082,0.009,0.064,0.136,0.209,0.244,0.266,0.288,0.31,0.332,0.354,0.376,0.398,0.421,0.443,0.465,0.487,0.509,0.531,0.508,0.485,0.463,0.44,0.417,0.394,0.372,0.349,0.326,0.303,0.162,0.02,0.121,0.237,0.277,0.317,0.356,0.396,0.435,0.442,0.416,0.39,0.365,0.339,0.313,0.287,0.261,0.236,0.21,0.184,0.158,0.139,0.121,0.104,0.087,0.069,0.052,0.035,0.017,0.0]}],"n":26,"cols":13,"rows":2}],"demo":{"n":51,"cols":9,"rows":6},"sim":{"n":51,"cols":9,"rows":6},"curve":{"t":[0.0,0.2,0.5,1.0,1.3,1.65,2.0,2.4,2.8,3.1,3.4,3.7,4.0],"f":[0.0,0.0,0.956,0.956,0.43,0.0,-0.622,-0.622,0.0,0.574,0.574,0.0,0.0]},"mesh":{"nodes":11777,"tets":38955},"et":{"n":81,"cols":9,"rows":9},"es":{"n":81,"cols":9,"rows":9}};
+</script>
+<script>
+/* Tiny deterministic timeline for the task-family animations.
+ *
+ * Every visual state is a pure function of the time t (seconds), so the same
+ * page can play live in a browser and be captured frame by frame (render.py
+ * calls window.__seek(t)).
+ *
+ *   var A = FamAnim(stageElement, durationSeconds);
+ *   A.steps([{t: 0, label: "Input", cap: "...", sub: "..."}, ...]);
+ *   A.tw(selector, t0, dur, {x: [from, to], o: [0, 1]}, "out", stagger);
+ *   A.fn(key, t0, dur, function (p) { ... });      // p runs 0..1
+ *   A.rate = 0.8;                                   // optional: play slower (timeline seconds per real second)
+ *   A.start();
+ *
+ * Opened as index.html#embed (in an iframe) the stage's own header is hidden.
+ * Unless the page is opened with ?capture, start() adds a control bar under the
+ * stage: a pause/play button and a progress bar that can be clicked or dragged.
+ *
+ * Tween properties: x, y (centre of the element in stage pixels), s (scale),
+ * r (degrees), o (opacity), and any CSS custom property ("--p").
+ * A value is [from, to], a single "to" (from = value at that moment), or a
+ * function (el, i) returning either.
+ */
+(function () {
+  "use strict";
+  var EASE = {
+    lin: function (p) { return p; },
+    out: function (p) { return 1 - Math.pow(1 - p, 3); },
+    inout: function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; },
+    back: function (p) { var c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  };
+  var DEF = { x: 0, y: 0, s: 1, r: 0, o: 1 };
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  window.FamAnim = function (stage, dur) {
+    var tracks = new Map(), fns = {}, steps = [], built = false, api = { dur: dur, rate: 1 }, prog = null, ctl = null;
+    var W = 1280, H = 720;
+
+    function $(sel) {
+      if (typeof sel === "string") return Array.prototype.slice.call(stage.querySelectorAll(sel));
+      if (sel.nodeType) return [sel];
+      return Array.prototype.slice.call(sel);
+    }
+    api.$ = $;
+
+    api.tw = function (sel, t0, d, props, ease, stagger) {
+      $(sel).forEach(function (el, i) {
+        var m = tracks.get(el); if (!m) { m = {}; tracks.set(el, m); }
+        Object.keys(props).forEach(function (k) {
+          var v = props[k]; if (typeof v === "function") v = v(el, i);
+          var a = null, b = v; if (Array.isArray(v)) { a = v[0]; b = v[1]; }
+          (m[k] = m[k] || []).push({ t0: t0 + i * (stagger || 0), d: d, a: a, b: b, e: EASE[ease] || EASE.out });
+        });
+      });
+      return api;
+    };
+    api.set = function (sel, props) { return api.tw(sel, -1, 0, props); };
+    api.fn = function (key, t0, d, f) { (fns[key] = fns[key] || []).push({ t0: t0, d: d, f: f }); return api; };
+
+    api.steps = function (list) {
+      steps = list;
+      var rail = stage.querySelector(".rail"), h = "";
+      list.forEach(function (s, i) {
+        h += '<button type="button" class="st" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="l">' + s.label + '</span><i></i></button>';
+      });
+      rail.innerHTML = h;
+      rail.addEventListener("click", function (e) {
+        var b = e.target.closest(".st"); if (!b) return;
+        e.stopPropagation(); api.seek(steps[+b.dataset.i].t + 0.001); api.play();
+      });
+      return api;
+    };
+
+    function build() {
+      tracks.forEach(function (m) {
+        Object.keys(m).forEach(function (k) {
+          var l = m[k]; l.sort(function (p, q) { return p.t0 - q.t0; });
+          var prev = k in DEF ? DEF[k] : 0;
+          l.forEach(function (w) { if (w.a === null) w.a = prev; prev = w.b; });
+        });
+      });
+      Object.keys(fns).forEach(function (k) { fns[k].sort(function (p, q) { return p.t0 - q.t0; }); });
+      built = true;
+    }
+    function val(l, t) {
+      var w = l[0];
+      for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+      if (t <= w.t0) return w.a;
+      var p = w.d > 0 ? clamp((t - w.t0) / w.d) : 1;
+      return w.a + (w.b - w.a) * w.e(p);
+    }
+
+    api.t = 0;
+    api.seek = function (t) {
+      if (!built) build();
+      t = ((t % dur) + dur) % dur; api.t = t;
+      tracks.forEach(function (m, el) {
+        var v = {}, k;
+        for (k in m) v[k] = val(m[k], t);
+        var x = "x" in v ? v.x : null, y = "y" in v ? v.y : null;
+        if (x !== null || y !== null || "s" in v || "r" in v) {
+          el.style.transform = "translate(" + (x || 0) + "px," + (y || 0) + "px) translate(-50%,-50%) rotate(" + (v.r || 0) + "deg) scale(" + ("s" in v ? v.s : 1) + ")";
+        }
+        if ("o" in v) { el.style.opacity = v.o; el.style.visibility = v.o < 0.004 ? "hidden" : "visible"; }
+        for (k in v) if (k.charCodeAt(0) === 45) el.style.setProperty(k, v[k]);
+      });
+      Object.keys(fns).forEach(function (k) {
+        var l = fns[k], w = l[0];
+        for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+        w.f(w.d > 0 ? clamp((t - w.t0) / w.d) : (t >= w.t0 ? 1 : 0), t);
+      });
+      // step rail and caption
+      var cur = 0;
+      for (var i = 0; i < steps.length; i++) if (steps[i].t <= t) cur = i;
+      var t0 = steps[cur].t, t1 = cur + 1 < steps.length ? steps[cur + 1].t : dur;
+      $(".rail .st").forEach(function (b, i) {
+        b.className = "st" + (i === cur ? " on" : i < cur ? " done" : "");
+        b.style.setProperty("--p", i === cur ? clamp((t - t0) / (t1 - t0)) : 0);
+      });
+      var cap = stage.querySelector(".cap");
+      if (cap.dataset.i !== String(cur)) {
+        cap.dataset.i = cur;
+        cap.innerHTML = "<b>" + steps[cur].cap + "</b>" + (steps[cur].sub ? "<span>" + steps[cur].sub + "</span>" : "");
+      }
+      var fin = clamp((t - t0) / 0.4), fout = clamp((t1 - t) / 0.3);
+      cap.style.opacity = Math.min(fin, fout);
+      cap.style.transform = "translateY(" + (1 - EASE.out(fin)) * 10 + "px)";
+      if (prog) prog.style.width = t / dur * 100 + "%";
+    };
+
+    // live playback
+    var raf = 0, last = 0, playing = false;
+    function tick(now) {
+      if (!playing) return;
+      api.seek(api.t + api.rate * Math.min(0.1, (now - last) / 1000)); last = now;
+      raf = requestAnimationFrame(tick);
+    }
+    function state() {
+      stage.classList.toggle("paused", !playing);
+      if (ctl) { ctl.classList.toggle("paused", !playing); ctl.querySelector(".pp").setAttribute("aria-label", playing ? "Pause" : "Play"); }
+    }
+    api.play = function () { if (playing) return; playing = true; state(); last = performance.now(); raf = requestAnimationFrame(tick); };
+    api.pause = function () { playing = false; state(); cancelAnimationFrame(raf); };
+    api.toggle = function () { playing ? api.pause() : api.play(); };
+
+    function controls() {
+      ctl = document.createElement("div"); ctl.className = "ctl";
+      ctl.innerHTML = '<button type="button" class="pp" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M5 2.5l8.5 5.5L5 13.5z"/></svg></button>' +
+        '<div class="track"><i></i></div>';
+      stage.parentNode.appendChild(ctl);
+      prog = ctl.querySelector(".track i");
+      ctl.querySelector(".pp").addEventListener("click", api.toggle);
+      var track = ctl.querySelector(".track"), drag = false;
+      function scrub(e) { var r = track.getBoundingClientRect(); api.seek(clamp((e.clientX - r.left) / r.width) * dur * 0.9999); }
+      track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); scrub(e); });
+      track.addEventListener("pointermove", function (e) { if (drag) scrub(e); });
+      track.addEventListener("pointerup", function () { drag = false; });
+      track.addEventListener("pointercancel", function () { drag = false; });
+    }
+    function fit() {
+      // data-crop="76" on the wrapper hides the stage's own header (used when the page already shows the family title)
+      var box = stage.parentNode, k = box.clientWidth / W, crop = +box.dataset.crop || 0;
+      stage.style.transform = "translateY(" + (-crop * k) + "px) scale(" + k + ")";
+      box.style.height = (H - crop) * k + (ctl ? ctl.offsetHeight : 0) + "px";
+    }
+    api.start = function () {
+      var capture = /[?&]capture/.test(location.search);
+      if (location.hash === "#embed") { stage.parentNode.dataset.crop = 84; document.documentElement.style.overflow = "hidden"; }
+      if (!capture) controls();
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(stage.parentNode); else window.addEventListener("resize", fit);
+      stage.addEventListener("click", api.toggle);
+      api.seek(0);
+      // for render.py: real seconds, i.e. the timeline at the chosen playback rate
+      window.__seek = function (s) { api.seek(s * api.rate); }; window.__dur = dur / api.rate;
+      var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      ready.then(function () {
+        window.__ready = true;
+        if (!capture) api.play();
+      });
+      return api;
+    };
+    return api;
+  };
+})();
+</script>
+<script>
+(function () {
+  var S1 = 0, T0 = 2.6, S2 = 7.6, S3 = 17.8, S4 = 20.4, END = 29.6, OUT = END - 0.45;
+  var SCORE = 40.6;             // leaderboard score on D4.1 of the agent whose submission is shown (mean of its two runs)
+  var D = window.D4;
+  var stage = document.getElementById("stage");
+  var A = FamAnim(stage, END);
+  A.rate = 0.8;                 // plays a little slower than the timeline below is written
+
+  A.steps([
+    { t: S1, label: "Input", cap: "The agent gets recordings of a system responding to known forces." },
+    { t: S2, label: "Develop", cap: "It writes a simulator and tunes it until it matches the recordings." },
+    { t: S3, label: "Submit", cap: "It submits the simulator." },
+    { t: S4, label: "Evaluate", cap: "It is run with forces it has never seen and compared with the true motion." }
+  ]);
+
+  var LX = 296, RX = 902, PY = 365, NS = "http://www.w3.org/2000/svg";
+  function el(tag, cls, parent, before) { var e = document.createElement(tag); e.className = cls; parent.insertBefore(e, before || null); return e; }
+  function ramp(t, t0, d) { var p = (t - t0) / d; return p < 0 ? 0 : p > 1 ? 1 : p; }
+  // a sheet of frames as a background: sprite(el, file, meta) returns a function that shows frame i
+  function sprite(e, file, m) {
+    e.style.backgroundImage = "url(assets/" + file + ")"; e.style.backgroundSize = m.cols * 100 + "% " + m.rows * 100 + "%";
+    var last = -1;
+    return function (i) {
+      i = Math.max(0, Math.min(m.n - 1, Math.round(i))); if (i === last) return; last = i;
+      e.style.backgroundPosition = (i % m.cols) * 100 / (m.cols - 1) + "% " + Math.floor(i / m.cols) * 100 / Math.max(1, m.rows - 1) + "%";
+    };
+  }
+  // the applied forces of a recording as arrows that push on the plant: arrows(svg, loads) returns a function of the frame (of 101)
+  var GAIN = 21;
+  function arrows(svg, loads) {
+    var ps = loads.map(function () { var l = document.createElementNS(NS, "path"), h = document.createElementNS(NS, "path"); h.setAttribute("class", "h"); svg.appendChild(l); svg.appendChild(h); return [l, h]; });
+    return function (fr) {
+      var a = Math.max(0, Math.min(D.demos[0].loads[0].f.length - 2, Math.floor(fr))), u = Math.max(0, Math.min(1, fr - a));
+      loads.forEach(function (ld, k) {
+        var fx = (ld.f[a][0] * (1 - u) + ld.f[a + 1][0] * u) * GAIN, fy = (ld.f[a][1] * (1 - u) + ld.f[a + 1][1] * u) * GAIN, len = Math.sqrt(fx * fx + fy * fy);
+        if (len < 1.2) { ps[k][0].setAttribute("d", ""); ps[k][1].setAttribute("d", ""); return; }
+        var ux = fx / len, uy = fy / len, hx = ld.c[0] * 100 - ux * 2.5, hy = ld.c[1] * 100 - uy * 2.5, tx = hx - fx, ty = hy - fy, b = Math.min(5.4, len * 0.55), w = b * 0.48;
+        ps[k][0].setAttribute("d", "M" + tx.toFixed(2) + " " + ty.toFixed(2) + "L" + (hx - ux * b).toFixed(2) + " " + (hy - uy * b).toFixed(2));
+        ps[k][1].setAttribute("d", "M" + hx.toFixed(2) + " " + hy.toFixed(2) + "L" + (hx - ux * b - uy * w).toFixed(2) + " " + (hy - uy * b + ux * w).toFixed(2) +
+          "L" + (hx - ux * b + uy * w).toFixed(2) + " " + (hy - uy * b - ux * w).toFixed(2) + "Z");
+      });
+    };
+  }
+
+  /* ---- 1 · the family, then the recordings of the example ---- */
+  A.$(".spc").forEach(function (c, i) {
+    var x = 144 + 248 * i;
+    A.tw(c, -1, 0, { x: x, y: 380, o: 0, "--sel": 0 }).tw(c, 0.3 + 0.16 * i, 0.5, { y: 360, o: 1 });
+    if (i === 0) A.tw(c, 1.85, 0.3, { "--sel": 1 }).tw(c, T0 + 0.1, 0.35, { o: 0 });
+    else A.tw(c, 2.05, 0.4, { o: 0.3 }).tw(c, T0, 0.3, { o: 0 });
+  });
+  var first = document.getElementById("given"), demo = [], N = 101;
+  D.demos.forEach(function (dm, k) {
+    var d = el("div", "a tile dm", stage, first), svg = document.createElementNS(NS, "svg"), x = 232 + 210 * (k % 3), y = 262 + 210 * Math.floor(k / 3);
+    svg.setAttribute("class", "fa"); svg.setAttribute("viewBox", "0 0 100 100"); d.appendChild(svg);
+    demo.push([sprite(d, "dm" + k + ".webp", dm), arrows(svg, dm.loads)]);
+    A.tw(d, T0 + 0.3 + 0.09 * k, 0.5, { x: [x, x], y: [y + 20, y], s: [0.9, 1], o: [0, 1] });
+  });
+  var TD = T0 + 1.2, DD = 3.4;                     // the six recordings play once
+  A.fn("demos", 0, S2 + 1.2, function (p, t) { var f = ramp(t, TD, DD) * (N - 1); demo.forEach(function (d) { d[0](f / 4); d[1](f); }); });
+  A.tw("#given", -1, 0, { x: 1014, y: 356, o: 0 }).tw("#given", T0 + 0.9, 0.45, { o: 1 }).tw("#given", S2, 0.3, { o: 0 });
+  A.tw("#given .no", -1, 0, { "--o": 0 }).tw("#given .no", T0 + 2.6, 0.4, { "--o": 1 }, "out", 0.4);
+  // handed to the agent: the recordings fly into the editor's title bar
+  A.tw(".dm", S2 + 0.25, 0.75, { x: 478, y: 176, s: 0.08 }, "inout", 0.02).tw(".dm", S2 + 0.7, 0.3, { o: 0 }, "out", 0.02);
+
+  /* ---- 2 · develop ---- */
+  A.tw("#ed", -1, 0, { x: LX, y: PY, o: 0 }).tw("#ed", S2 + 0.15, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#ed", S3, 0.35, { o: 0 });
+  A.tw("#vp", -1, 0, { x: RX, y: PY, o: 0 }).tw("#vp", S2 + 0.35, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#vp", S4, 0.35, { o: 0 });
+  var LT = [1.1, 1.6, 2.6, 3.5, 4.0, 5.0, 5.5, 6.2, 6.8, 8.9, 9.4];           // seconds after S2 at which each line starts
+  var T_MESH = S2 + 2.0, T_SIM = S2 + 5.6, T_RUN = S2 + 6.0, DR = 2.9;          // the mesh appears; the simulator's render replaces it; both play
+  A.$("#ed .ln").forEach(function (el, i) {
+    var t = el.querySelector(".t"), em = el.querySelector("em"), d = 0.012 * t.textContent.length + 0.08;
+    A.tw(t, -1, 0, { "--p": 0 }).tw(t, S2 + LT[i], d, { "--p": 1 }, "lin");
+    if (em) A.tw(em, -1, 0, { "--q": 0 }).tw(em, i === 8 ? T_RUN + DR : S2 + LT[i] + d + 0.12, 0.25, { "--q": 1 });
+  });
+  A.tw("#ed .bar b", -1, 0, { o: 0 }).tw("#ed .bar b", S2 + 0.85, 0.3, { o: 1 });
+  var qa = sprite(document.getElementById("qa"), "de.webp", D.demo), qb = sprite(document.getElementById("qb"), "si.webp", D.sim);
+  var main = D.demos[0].loads, aa = arrows(document.querySelector("#pa .fa"), main), ab = arrows(document.querySelector("#pb .fa"), main);
+  // force over time under the two views
+  var CV = D.curve, FX = function (t) { return t / 4 * 510; }, FY = function (f) { return 38 - f * 30; };
+  document.getElementById("cv").setAttribute("d", CV.t.map(function (t, i) { return (i ? "L" : "M") + FX(t).toFixed(1) + " " + FY(CV.f[i]).toFixed(1); }).join(""));
+  var phl = document.getElementById("phl"), phd = document.getElementById("phd");
+  function force(t) { for (var i = 1; i < CV.t.length; i++) if (t <= CV.t[i]) return CV.f[i - 1] + (CV.f[i] - CV.f[i - 1]) * (t - CV.t[i - 1]) / (CV.t[i] - CV.t[i - 1]); return 0; }
+  A.fn("replay", 0, END, function (p, t) {
+    var f = ramp(t, T_RUN, DR) * (N - 1), sec = f * D.dt, x = FX(sec);
+    qa(f / 2); qb(f / 2); aa(f); ab(t < T_SIM ? 0 : f);
+    phl.setAttribute("x1", x); phl.setAttribute("x2", x); phd.setAttribute("cx", x); phd.setAttribute("cy", FY(force(sec)));
+  });
+  A.tw("#pb", -1, 0, { o: 0 }).tw("#pb", T_MESH, 0.5, { o: 1 });
+  A.tw("#qb", -1, 0, { o: 0 }).tw("#qb", T_SIM, 0.5, { o: 1 });
+  A.tw("#fc", -1, 0, { o: 0 }).tw("#fc", S2 + 1.0, 0.4, { o: 1 });
+
+  /* ---- 3 · submit ---- */
+  A.tw("#files", -1, 0, { x: LX, y: PY, o: 0 }).tw("#files", S3 + 0.3, 0.2, { o: 1 }).tw("#files", S4, 0.35, { o: 0 });
+  A.tw("#files .f", -1, 0, { "--o": 0 }).tw("#files .f", S3 + 0.5, 0.4, { "--o": 1 });
+  A.tw("#files .ok", -1, 0, { "--o": 0 }).tw("#files .ok", S3 + 1.6, 0.35, { "--o": 1 });
+
+  /* ---- 4 · evaluate ---- */
+  var SX = 340, TX = 940, MX = 640, TY = 316, TE = S4 + 1.3, DE = 6.4;
+  var es = sprite(document.getElementById("ev-s"), "es.webp", D.es), et = sprite(document.getElementById("ev-t"), "et.webp", D.et);
+  A.fn("eval", 0, END, function (p, t) { var f = ramp(t, TE, DE) * (D.es.n - 1); es(f); et(f); });
+  A.tw("#lb-s", -1, 0, { x: SX, y: 166, o: 0 }).tw("#lb-s", S4 + 0.5, 0.4, { o: 1 }).tw("#lb-s", OUT, 0.4, { o: 0 });
+  A.tw("#lb-t", -1, 0, { x: TX, y: 166, o: 0 }).tw("#lb-t", S4 + 0.8, 0.4, { o: 1 }).tw("#lb-t", OUT, 0.4, { o: 0 });
+  A.tw("#ev-s", -1, 0, { x: SX, y: TY + 16, o: 0 }).tw("#ev-s", S4 + 0.5, 0.45, { y: TY, o: 1 }).tw("#ev-s", OUT, 0.4, { o: 0 });
+  A.tw("#ev-t", -1, 0, { x: TX, y: TY + 16, o: 0 }).tw("#ev-t", S4 + 0.8, 0.45, { y: TY, o: 1 }).tw("#ev-t", OUT, 0.4, { o: 0 });
+  A.tw("#vs", -1, 0, { x: MX, y: TY, o: 0, s: 0.6 }).tw("#vs", S4 + 1.1, 0.3, { o: 1, s: 1 }, "back").tw("#vs", OUT, 0.4, { o: 0 });
+  A.tw("#lgd", -1, 0, { x: SX, y: 470, o: 0 }).tw("#lgd", TE + 1.2, 0.4, { o: 1 }).tw("#lgd", OUT, 0.4, { o: 0 });
+  A.tw("#score", -1, 0, { x: MX, y: 548, o: 0 }).tw("#score", TE + 4.2, 0.4, { o: 1 }).tw("#score", OUT, 0.4, { o: 0 });
+  var sc = document.getElementById("sc");
+  A.fn("sc", TE + 4.3, 1.0, function (p) { sc.textContent = (SCORE * (1 - Math.pow(1 - p, 3))).toFixed(1); });
+
+  A.start();
+})();
+</script>
+</body>
+</html>
