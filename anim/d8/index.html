@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family VIII · Control Development</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Shared look of the task-family animations. Tokens follow the project page. */
+:root{
+  --bg:#FFFFFF; --sheet:#F5F7F9; --ink:#101826; --ink-2:#2E3846; --muted:#5A6576; --faint:#8E98A6;
+  --line:#E6E9EE; --line-strong:#CDD4DC; --soft:#F1F3F6;
+  --c1:#2773A9; --c2:#B47326; --c3:#24897A; --c4:#7C599D; --c:var(--c1);
+  --f-display:"Inter Tight","Inter","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+.fam-anim{position:relative;width:100%;max-width:1280px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg);
+  font-family:var(--f-body);color:var(--ink);cursor:pointer;-webkit-font-smoothing:antialiased;user-select:none}
+.stage img{display:block}
+
+/* header */
+.hd{position:absolute;left:44px;right:44px;top:22px;display:flex;justify-content:space-between;align-items:baseline}
+.hd .k{font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:500}
+.hd h1{font-family:var(--f-display);font-size:27px;font-weight:600;letter-spacing:-.02em;margin:2px 0 0}
+.hd .ex{font-size:17px;color:var(--muted)}
+.hd .ex b{color:var(--ink-2);font-weight:600}
+
+/* step rail */
+.rail{position:absolute;left:44px;right:44px;top:92px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rail .st{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;border:0;border-radius:10px;
+  background:var(--soft);color:var(--faint);font:600 21px var(--f-display);letter-spacing:-.01em;cursor:pointer;text-align:left}
+.rail .st .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--faint);font:500 14px var(--f-mono)}
+.rail .st i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:rgba(255,255,255,.75)}
+.rail .st.done{background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.rail .st.done .n{color:var(--c)}
+.rail .st.on{background:var(--c);color:#fff}
+.rail .st.on .n{color:var(--c)}
+
+/* caption */
+.cap{position:absolute;left:44px;right:44px;top:628px;text-align:center}
+.cap b{display:block;font:600 33px/1.2 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+.cap span{display:block;margin-top:8px;font-size:21px;color:var(--muted)}
+
+/* animated elements: x/y give the centre in stage pixels */
+.a{position:absolute;left:0;top:0;will-change:transform,opacity}
+.tile{border-radius:12px;overflow:hidden;background:#3c3c3c;box-shadow:0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tag{font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* control bar under the stage (live page only; not part of the captured frames); it takes the colour --c of the .fam-anim wrapper */
+.ctl{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl .pp{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--c);color:#fff;cursor:pointer}
+.ctl .pp:hover{background:color-mix(in srgb,var(--c) 86%,#000)}
+.ctl .pp:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ctl .pp svg{width:16px;height:16px;fill:currentColor}
+.ctl .i-play,.ctl.paused .i-pause{display:none}
+.ctl.paused .i-play{display:block}
+.ctl .track{flex:1;min-width:0;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none;
+  background:linear-gradient(var(--soft),var(--soft)) center/100% 6px no-repeat}
+.ctl .track i{display:block;height:6px;width:0;border-radius:3px;background:var(--c)}
+</style>
+<style>
+/* 1 · input: first the five tasks of the family, then what the agent is handed in the example */
+.spc{width:216px}
+.spc .tile{width:216px;height:160px;border:1px solid var(--line);box-shadow:0 0 0 calc(var(--sel,0)*4px) var(--c),0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.spc b{display:block;margin-top:12px;text-align:center;font:600 20px var(--f-display);letter-spacing:-.01em;color:var(--ink-2)}
+.spc i{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:99px;background:var(--c);color:#fff;font:600 15px var(--f-display);font-style:normal;opacity:var(--sel,0)}
+.sq{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat}
+.lg{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:rgba(14,20,29,.78);color:#fff;font:500 15px var(--f-body);white-space:nowrap}
+.lg svg{width:15px;height:15px}
+#scn{width:540px;height:304px}
+#cam{width:250px;height:141px}
+#ctrl{width:250px;height:150px;border-radius:12px;background:var(--sheet);border:1px solid var(--line);padding:12px 16px 0}
+#ctrl div{display:grid;grid-template-columns:76px 1fr;align-items:center;height:25px;font:500 13px var(--f-mono);color:var(--muted)}
+#ctrl u{position:relative;display:block;height:4px;border-radius:2px;background:var(--line-strong)}
+#ctrl u::after{content:"";position:absolute;top:-5px;left:calc(var(--k,.5)*100% - 7px);width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff}
+#given{width:300px}
+#given .tag{display:block;margin-bottom:10px}
+#given .big{font:600 34px/1.1 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+#given .rs{display:inline-flex;align-items:center;gap:8px;margin:12px 0 10px;padding:7px 14px 7px 11px;border-radius:99px;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c);font:600 20px var(--f-display)}
+#given .rs svg{width:20px;height:20px}
+#given .sm{font:500 19px var(--f-display);color:var(--muted);margin:0 0 32px}
+#given .no{display:flex;align-items:center;gap:12px;margin-top:12px;font:500 23px var(--f-display);color:var(--ink-2);
+  opacity:var(--o,0);transform:translateX(calc((1 - var(--o,0))*14px))}
+#given .no svg{width:26px;height:26px;color:#C2483A;flex:none}
+
+/* 2 · develop: editor on the left; on the right the simulator, tried and reset again and again */
+#ed{width:504px;height:418px;border-radius:14px;background:#111A28;color:#D6DEE9;box-shadow:0 10px 30px rgba(16,24,38,.18);overflow:hidden}
+#ed .bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;background:#1B2637;font:500 14px var(--f-mono);color:#8FA0B5}
+#ed .bar i{width:10px;height:10px;border-radius:50%;background:#3A485C}
+#ed .bar span{margin-left:8px}
+#ed .bar b{margin-left:auto;display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:99px;background:#26344A;color:#C9D6E6;font-weight:500}
+#ed .bar b svg{width:16px;height:13px}
+#ed .ln{height:30px;background:rgba(143,208,255,calc(var(--h,0)*.13));padding:0 18px;display:flex;align-items:center;font:400 15.5px var(--f-mono);white-space:pre}
+#ed .ln:nth-child(2){margin-top:9px}
+#ed .ln .t{display:inline-block;clip-path:inset(0 calc((1 - var(--p,0))*100%) 0 0)}
+#ed .ln.c{color:#7F93AB}
+#ed .ln.c .t{color:#8FB6DC}
+#ed .ln em{font-style:normal;color:#7BD3A6;margin-left:auto;opacity:var(--q,0)}
+#ed .ln u{text-decoration:none;color:#E8C27A}
+
+#ed .ln em.x{color:#F08A7B}
+#vp{width:668px;height:418px;border-radius:14px;background:#0E141D;overflow:hidden;box-shadow:0 10px 30px rgba(16,24,38,.18)}
+#clip{position:absolute;left:24px;top:16px;width:620px;height:279px;border-radius:10px;overflow:hidden;background:#59626b}
+#clip .sq{filter:saturate(calc(1 - var(--dim,0)*.75)) brightness(calc(1 - var(--dim,0)*.18))}
+#rst{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:99px;background:rgba(14,20,29,.86);color:#fff;font:600 22px var(--f-display);
+  transform:translate(-50%,-50%) scale(calc(.85 + var(--o,0)*.15));opacity:var(--o,0)}
+#rst svg{width:24px;height:24px}
+#res{position:absolute;right:10px;top:10px;padding:5px 12px;border-radius:99px;font:600 15px var(--f-body);color:#fff;white-space:nowrap}
+#res.x{background:#C2483A;opacity:var(--x,0)}
+#res.k{background:#2E9B6B;opacity:var(--k,0)}
+#tries{position:absolute;left:24px;top:310px;display:flex;align-items:center;gap:8px;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#8FA0B5}
+#tries span{margin-right:6px}
+#tries i{display:grid;place-items:center;min-width:34px;height:28px;padding:0 9px;border-radius:8px;font:600 14px var(--f-mono);font-style:normal;letter-spacing:0;
+  color:color-mix(in srgb,#fff calc(var(--on,0)*100%),#5E6E84);
+  background:color-mix(in srgb,color-mix(in srgb,#2E9B6B calc(var(--ok,0)*100%),#B5483C) calc(var(--end,0)*100%),color-mix(in srgb,#3A4A62 calc(var(--on,0)*100%),#1B2637))}
+#seq{position:absolute;left:24px;top:356px;width:620px;height:44px}
+#seq span{position:absolute;left:0;top:13px;font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#8FA0B5}
+.strip{position:relative;height:18px;border-radius:5px;background:#1B2637;overflow:hidden}
+.strip::before{content:"";position:absolute;inset:0;width:calc(var(--p,0)*100%);
+  background:repeating-linear-gradient(90deg,var(--tick,#62C7B4) 0 3px,transparent 3px 6px)}
+#seq .strip{position:absolute;left:84px;top:13px;width:430px}
+#seq b{position:absolute;right:0;top:6px;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;border-radius:99px;background:#62C7B4;color:#0E141D;font:600 15px var(--f-body);
+  opacity:var(--o,0);transform:scale(calc(.8 + var(--o,0)*.2))}
+#seq b svg{width:15px;height:15px}
+
+/* 3 · submission */
+#files{width:504px;display:grid;gap:14px}
+#files .f{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--sheet);border:1px solid var(--line);opacity:var(--o,0);
+  transform:translateY(calc((1 - var(--o,0))*10px))}
+#files .f svg{width:36px;height:36px;color:var(--c)}
+#files .f b{display:block;font:500 21px var(--f-mono);color:var(--ink)}
+#files .f span{display:block;font-size:18px;color:var(--muted);margin-top:2px}
+#files .f ul{margin:8px 0 0;padding:0;list-style:none;font-size:18px;color:var(--muted);line-height:1.5}
+#files .f{align-items:start}
+#files .ok{justify-self:start;padding:10px 18px;border-radius:99px;background:var(--c);color:#fff;font:600 19px var(--f-display);opacity:var(--o,0)}
+
+/* 4 · evaluation: the sequence is replayed once from the start state; what holds at the end is scored */
+#ev{width:560px;height:252px;border-radius:12px;background:#59626b}
+#evs{width:560px}
+#evs .strip{--tick:var(--c);background:var(--soft)}
+#evs .strip::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--p,0)*100% - 1px);width:3px;background:var(--ink)}
+#evs .tag{display:block;margin-top:9px}
+.cp{display:flex;align-items:center;gap:12px;width:480px;height:46px;padding:0 16px;border-radius:12px;font:600 20px var(--f-display);color:var(--ink-2);white-space:nowrap;
+  border:2px solid color-mix(in srgb,var(--c) calc(var(--on,0)*100%),var(--line-strong));
+  background:color-mix(in srgb,var(--c) calc(var(--on,0)*12%),#fff)}
+.cp svg{width:20px;height:20px;flex:none;padding:3px;border-radius:50%;color:#fff;
+  background:color-mix(in srgb,var(--c) calc(var(--on,0)*100%),var(--line-strong))}
+.cp i{width:12px;height:12px;border-radius:3px;margin-left:-2px}
+.bar{display:grid;grid-template-columns:104px 1fr 96px;align-items:center;gap:12px;width:480px;font:500 18px var(--f-display);color:var(--muted)}
+.bar u{position:relative;display:block;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar u::after{content:"";position:absolute;inset:0;width:calc(var(--p,0)*100%);border-radius:5px;background:var(--c)}
+.bar b{text-align:right;font:600 19px var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+#score{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+#score span{font-size:20px;color:var(--muted)}
+#score b{font:700 56px var(--f-display);letter-spacing:-.03em;color:var(--c);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-img" viewBox="0 0 16 13"><rect x=".8" y=".8" width="14.4" height="11.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 10.5 6 6.5l2.6 2.6 1.8-1.7 3 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-no" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 8.5l9 9m0-9-9 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 36 36"><path d="M8 3h13l8 8v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M21 3v8h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 18 18"><path d="M3 9.5 7.2 13.5 15 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-rst" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.2 3.6v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="2.5" y="7" width="11" height="7.5" rx="1.8" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<div class="fam-anim" style="--c:var(--c3)"><div class="stage" id="stage">
+  <div class="hd">
+    <div><div class="k">Control · Family VIII</div><h1>Control Development</h1></div>
+    <div class="ex">Example task <b>D8.4 · Beam installation</b></div>
+  </div>
+  <div class="rail"></div>
+  <div class="cap"></div>
+
+  <!-- 1 · input. Every task of the family is a different machine and job; one of them is the example -->
+  <div class="a spc"><div class="tile"><img src="assets/sp0.webp" alt=""></div><b>Cable assembly</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp1.webp" alt=""></div><b>Box on a shelf</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp2.webp" alt=""></div><b>Aircraft landing</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp3.webp" alt=""></div><i>Example</i><b>Crane and beam</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp4.webp" alt=""></div><b>Two doors</b></div>
+  <!-- the example: the scene, what the agent sees of it, and what it can move -->
+  <div class="a tile in" id="scn"><div class="sq" id="sq0"></div><div class="lg">Put the beam on the two far supports</div></div>
+  <div class="a tile in" id="cam"><img src="assets/cam.webp" alt=""><div class="lg">Crane camera</div></div>
+  <div class="a in" id="ctrl">
+    <div>slew<u></u></div><div>luff<u></u></div><div>hoist<u></u></div><div>hook yaw<u></u></div><div>gate<u></u></div>
+  </div>
+  <div class="a" id="given">
+    <span class="tag">Given</span>
+    <div class="big">A simulator</div>
+    <div class="rs"><svg><use href="#i-rst"/></svg>it can reset and retry</div>
+    <div class="sm">2 cameras · 5 crane controls</div>
+    <span class="tag">Not given</span>
+    <div class="no"><svg><use href="#i-no"/></svg>where beam and hook are</div>
+  </div>
+
+  <!-- 2 · development -->
+  <div class="a" id="ed">
+    <div class="bar"><i></i><i></i><i></i><span>agent · 60 min</span><b><svg style="width:14px;height:14px"><use href="#i-rst"/></svg>simulator</b></div>
+    <div class="ln c"><span class="t"># 1  try, look, reset, try again</span></div>
+    <div class="ln"><span class="t">while not installed:</span></div>
+    <div class="ln"><span class="t">    sim.reset()</span></div>
+    <div class="ln"><span class="t">    obs = sim.execute(actions)</span><em>✓ beam installed</em></div>
+    <div class="ln"><span class="t">    actions = improve(actions, obs)</span></div>
+    <div class="ln c"><span class="t"># 2  keep the sequence that worked</span></div>
+    <div class="ln"><span class="t">sim.export_actions()</span><em>✓ actions.json</em></div>
+    <div class="ln c"><span class="t"># 3  check, then submit</span></div>
+    <div class="ln"><span class="t">$ <u>public_check</u></span><em>✓ valid</em></div>
+    <div class="ln"><span class="t">$ <u>submit</u></span><em>✓ accepted</em></div>
+  </div>
+  <div class="a" id="vp">
+    <div id="clip"><div class="sq" id="sq1"></div><div class="lg">Simulator</div><div id="res" class="x">✗ not yet</div><div id="res" class="k">✓ installed</div>
+      <div id="rst"><svg><use href="#i-rst"/></svg>reset</div></div>
+    <div id="tries"><span>Tries</span><i>1</i><i>2</i><i>…</i><i>✓</i></div>
+    <div id="seq"><span>Actions</span><div class="strip"></div><b><svg><use href="#i-lock"/></svg>fixed</b></div>
+  </div>
+
+  <!-- 3 · submission -->
+  <div class="a" id="files">
+    <div class="f"><svg><use href="#i-file"/></svg><div><b>actions.json</b><ul><li>one fixed list of crane commands</li><li>slew · luff · hoist · hook yaw · gate</li></ul></div></div>
+    <div class="ok">✓ Submitted</div>
+  </div>
+
+  <!-- 4 · evaluation -->
+  <div class="a tile" id="ev"><div class="sq" id="sq2"></div><div class="lg">Replayed once · no corrections</div></div>
+  <div class="a" id="evs"><div class="strip"></div><span class="tag">actions.json</span></div>
+  <div class="a cp"><svg><use href="#i-ok"/></svg><i style="background:#E8745F"></i>Red end on the red support</div>
+  <div class="a cp"><svg><use href="#i-ok"/></svg><i style="background:#6FB6E0"></i>Blue end on the blue support</div>
+  <div class="a cp"><svg><use href="#i-ok"/></svg>Beam rests on the supports alone</div>
+  <div class="a cp"><svg><use href="#i-ok"/></svg>Hook released and out of the way</div>
+  <div class="a bar" id="b-p">Checkpoints<u></u><b id="np">0 / 60</b></div>
+  <div class="a bar" id="b-e">Few actions<u></u><b id="ne">0.0 / 40</b></div>
+  <div class="a" id="score"><span>Score</span><b id="sc">0.0</b><span>/ 100</span></div>
+</div></div>
+
+<script>
+window.D8={"scene":{"n":36,"cols":6,"rows":6},"replay":{"n":55,"cols":8,"rows":7}};
+</script>
+<script>
+/* Tiny deterministic timeline for the task-family animations.
+ *
+ * Every visual state is a pure function of the time t (seconds), so the same
+ * page can play live in a browser and be captured frame by frame (render.py
+ * calls window.__seek(t)).
+ *
+ *   var A = FamAnim(stageElement, durationSeconds);
+ *   A.steps([{t: 0, label: "Input", cap: "...", sub: "..."}, ...]);
+ *   A.tw(selector, t0, dur, {x: [from, to], o: [0, 1]}, "out", stagger);
+ *   A.fn(key, t0, dur, function (p) { ... });      // p runs 0..1
+ *   A.rate = 0.8;                                   // optional: play slower (timeline seconds per real second)
+ *   A.start();
+ *
+ * Opened as index.html#embed (in an iframe) the stage's own header is hidden.
+ * Unless the page is opened with ?capture, start() adds a control bar under the
+ * stage: a pause/play button and a progress bar that can be clicked or dragged.
+ *
+ * Tween properties: x, y (centre of the element in stage pixels), s (scale),
+ * r (degrees), o (opacity), and any CSS custom property ("--p").
+ * A value is [from, to], a single "to" (from = value at that moment), or a
+ * function (el, i) returning either.
+ */
+(function () {
+  "use strict";
+  var EASE = {
+    lin: function (p) { return p; },
+    out: function (p) { return 1 - Math.pow(1 - p, 3); },
+    inout: function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; },
+    back: function (p) { var c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  };
+  var DEF = { x: 0, y: 0, s: 1, r: 0, o: 1 };
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  window.FamAnim = function (stage, dur) {
+    var tracks = new Map(), fns = {}, steps = [], built = false, api = { dur: dur, rate: 1 }, prog = null, ctl = null;
+    var W = 1280, H = 720;
+
+    function $(sel) {
+      if (typeof sel === "string") return Array.prototype.slice.call(stage.querySelectorAll(sel));
+      if (sel.nodeType) return [sel];
+      return Array.prototype.slice.call(sel);
+    }
+    api.$ = $;
+
+    api.tw = function (sel, t0, d, props, ease, stagger) {
+      $(sel).forEach(function (el, i) {
+        var m = tracks.get(el); if (!m) { m = {}; tracks.set(el, m); }
+        Object.keys(props).forEach(function (k) {
+          var v = props[k]; if (typeof v === "function") v = v(el, i);
+          var a = null, b = v; if (Array.isArray(v)) { a = v[0]; b = v[1]; }
+          (m[k] = m[k] || []).push({ t0: t0 + i * (stagger || 0), d: d, a: a, b: b, e: EASE[ease] || EASE.out });
+        });
+      });
+      return api;
+    };
+    api.set = function (sel, props) { return api.tw(sel, -1, 0, props); };
+    api.fn = function (key, t0, d, f) { (fns[key] = fns[key] || []).push({ t0: t0, d: d, f: f }); return api; };
+
+    api.steps = function (list) {
+      steps = list;
+      var rail = stage.querySelector(".rail"), h = "";
+      list.forEach(function (s, i) {
+        h += '<button type="button" class="st" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="l">' + s.label + '</span><i></i></button>';
+      });
+      rail.innerHTML = h;
+      rail.addEventListener("click", function (e) {
+        var b = e.target.closest(".st"); if (!b) return;
+        e.stopPropagation(); api.seek(steps[+b.dataset.i].t + 0.001); api.play();
+      });
+      return api;
+    };
+
+    function build() {
+      tracks.forEach(function (m) {
+        Object.keys(m).forEach(function (k) {
+          var l = m[k]; l.sort(function (p, q) { return p.t0 - q.t0; });
+          var prev = k in DEF ? DEF[k] : 0;
+          l.forEach(function (w) { if (w.a === null) w.a = prev; prev = w.b; });
+        });
+      });
+      Object.keys(fns).forEach(function (k) { fns[k].sort(function (p, q) { return p.t0 - q.t0; }); });
+      built = true;
+    }
+    function val(l, t) {
+      var w = l[0];
+      for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+      if (t <= w.t0) return w.a;
+      var p = w.d > 0 ? clamp((t - w.t0) / w.d) : 1;
+      return w.a + (w.b - w.a) * w.e(p);
+    }
+
+    api.t = 0;
+    api.seek = function (t) {
+      if (!built) build();
+      t = ((t % dur) + dur) % dur; api.t = t;
+      tracks.forEach(function (m, el) {
+        var v = {}, k;
+        for (k in m) v[k] = val(m[k], t);
+        var x = "x" in v ? v.x : null, y = "y" in v ? v.y : null;
+        if (x !== null || y !== null || "s" in v || "r" in v) {
+          el.style.transform = "translate(" + (x || 0) + "px," + (y || 0) + "px) translate(-50%,-50%) rotate(" + (v.r || 0) + "deg) scale(" + ("s" in v ? v.s : 1) + ")";
+        }
+        if ("o" in v) { el.style.opacity = v.o; el.style.visibility = v.o < 0.004 ? "hidden" : "visible"; }
+        for (k in v) if (k.charCodeAt(0) === 45) el.style.setProperty(k, v[k]);
+      });
+      Object.keys(fns).forEach(function (k) {
+        var l = fns[k], w = l[0];
+        for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+        w.f(w.d > 0 ? clamp((t - w.t0) / w.d) : (t >= w.t0 ? 1 : 0), t);
+      });
+      // step rail and caption
+      var cur = 0;
+      for (var i = 0; i < steps.length; i++) if (steps[i].t <= t) cur = i;
+      var t0 = steps[cur].t, t1 = cur + 1 < steps.length ? steps[cur + 1].t : dur;
+      $(".rail .st").forEach(function (b, i) {
+        b.className = "st" + (i === cur ? " on" : i < cur ? " done" : "");
+        b.style.setProperty("--p", i === cur ? clamp((t - t0) / (t1 - t0)) : 0);
+      });
+      var cap = stage.querySelector(".cap");
+      if (cap.dataset.i !== String(cur)) {
+        cap.dataset.i = cur;
+        cap.innerHTML = "<b>" + steps[cur].cap + "</b>" + (steps[cur].sub ? "<span>" + steps[cur].sub + "</span>" : "");
+      }
+      var fin = clamp((t - t0) / 0.4), fout = clamp((t1 - t) / 0.3);
+      cap.style.opacity = Math.min(fin, fout);
+      cap.style.transform = "translateY(" + (1 - EASE.out(fin)) * 10 + "px)";
+      if (prog) prog.style.width = t / dur * 100 + "%";
+    };
+
+    // live playback
+    var raf = 0, last = 0, playing = false;
+    function tick(now) {
+      if (!playing) return;
+      api.seek(api.t + api.rate * Math.min(0.1, (now - last) / 1000)); last = now;
+      raf = requestAnimationFrame(tick);
+    }
+    function state() {
+      stage.classList.toggle("paused", !playing);
+      if (ctl) { ctl.classList.toggle("paused", !playing); ctl.querySelector(".pp").setAttribute("aria-label", playing ? "Pause" : "Play"); }
+    }
+    api.play = function () { if (playing) return; playing = true; state(); last = performance.now(); raf = requestAnimationFrame(tick); };
+    api.pause = function () { playing = false; state(); cancelAnimationFrame(raf); };
+    api.toggle = function () { playing ? api.pause() : api.play(); };
+
+    function controls() {
+      ctl = document.createElement("div"); ctl.className = "ctl";
+      ctl.innerHTML = '<button type="button" class="pp" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M5 2.5l8.5 5.5L5 13.5z"/></svg></button>' +
+        '<div class="track"><i></i></div>';
+      stage.parentNode.appendChild(ctl);
+      prog = ctl.querySelector(".track i");
+      ctl.querySelector(".pp").addEventListener("click", api.toggle);
+      var track = ctl.querySelector(".track"), drag = false;
+      function scrub(e) { var r = track.getBoundingClientRect(); api.seek(clamp((e.clientX - r.left) / r.width) * dur * 0.9999); }
+      track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); scrub(e); });
+      track.addEventListener("pointermove", function (e) { if (drag) scrub(e); });
+      track.addEventListener("pointerup", function () { drag = false; });
+      track.addEventListener("pointercancel", function () { drag = false; });
+    }
+    function fit() {
+      // data-crop="76" on the wrapper hides the stage's own header (used when the page already shows the family title)
+      var box = stage.parentNode, k = box.clientWidth / W, crop = +box.dataset.crop || 0;
+      stage.style.transform = "translateY(" + (-crop * k) + "px) scale(" + k + ")";
+      box.style.height = (H - crop) * k + (ctl ? ctl.offsetHeight : 0) + "px";
+    }
+    api.start = function () {
+      var capture = /[?&]capture/.test(location.search);
+      if (location.hash === "#embed") { stage.parentNode.dataset.crop = 84; document.documentElement.style.overflow = "hidden"; }
+      if (!capture) controls();
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(stage.parentNode); else window.addEventListener("resize", fit);
+      stage.addEventListener("click", api.toggle);
+      api.seek(0);
+      // for render.py: real seconds, i.e. the timeline at the chosen playback rate
+      window.__seek = function (s) { api.seek(s * api.rate); }; window.__dur = dur / api.rate;
+      var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      ready.then(function () {
+        window.__ready = true;
+        if (!capture) api.play();
+      });
+      return api;
+    };
+    return api;
+  };
+})();
+</script>
+<script>
+(function () {
+  var S1 = 0, T0 = 2.5, S2 = 6.9, S3 = 17.3, S4 = 19.8, END = 29.2, OUT = END - 0.45;
+  var SCORE = 87.0, PROG = 60, EFF = 27.0;   // leaderboard score on D8.4 of the agent whose replay is shown (mean of its two runs, both fully successful: 60 + efficiency)
+  var D = window.D8;
+  var stage = document.getElementById("stage");
+  var A = FamAnim(stage, END);
+  A.rate = 0.8;                 // plays a little slower than the timeline below is written
+
+  A.steps([
+    { t: S1, label: "Input", cap: "The agent gets a simulator it can reset and try again." },
+    { t: S2, label: "Develop", cap: "It experiments until one sequence of actions does the job." },
+    { t: S3, label: "Submit", cap: "It submits that fixed sequence." },
+    { t: S4, label: "Evaluate", cap: "The sequence is replayed once, with no corrections, and scored." }
+  ]);
+
+  var LX = 296, RX = 902, PY = 365;
+  function ramp(t, t0, d) { var p = (t - t0) / d; return p < 0 ? 0 : p > 1 ? 1 : p; }
+  function io(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  // a sheet of frames as a background: sprite(el, file, meta) returns a function that shows frame i
+  function sprite(e, file, m) {
+    e.style.backgroundImage = "url(assets/" + file + ")"; e.style.backgroundSize = m.cols * 100 + "% " + m.rows * 100 + "%";
+    var last = -1;
+    return function (i) {
+      i = Math.max(0, Math.min(m.n - 1, Math.round(i))); if (i === last) return; last = i;
+      e.style.backgroundPosition = (i % m.cols) * 100 / (m.cols - 1) + "% " + Math.floor(i / m.cols) * 100 / Math.max(1, m.rows - 1) + "%";
+    };
+  }
+  var NR = D.replay.n - 1;
+
+  /* ---- 1 · the family, then the example ---- */
+  A.$(".spc").forEach(function (c, i) {
+    var x = 144 + 248 * i;
+    A.tw(c, -1, 0, { x: x, y: 376, o: 0, "--sel": 0 }).tw(c, 0.3 + 0.16 * i, 0.5, { y: 356, o: 1 });
+    if (i === 3) A.tw(c, 1.8, 0.3, { "--sel": 1 }).tw(c, T0 + 0.1, 0.35, { o: 0 });
+    else A.tw(c, 2.0, 0.4, { o: 0.3 }).tw(c, T0, 0.3, { o: 0 });
+  });
+  var IN = [["#scn", 322, 354], ["#cam", 736, 272], ["#ctrl", 736, 431]];
+  IN.forEach(function (g, i) {
+    A.tw(g[0], -1, 0, { x: g[1], y: g[2] + 18, o: 0 }).tw(g[0], T0 + 0.3 + 0.35 * i, 0.5, { y: g[2], o: 1 })
+     .tw(g[0], S2 + 0.1, 0.55, { x: RX - 80, y: PY - 40, s: 0.5 }, "inout").tw(g[0], S2 + 0.35, 0.3, { o: 0 });
+  });
+  var scn = sprite(document.getElementById("sq0"), "scene.webp", D.scene), knobs = A.$("#ctrl u");
+  A.fn("scene", 0, S2 + 1, function (p, t) {
+    scn(ramp(t, T0 + 0.5, S2 - T0 - 0.4) * (D.scene.n - 1));
+    knobs.forEach(function (k, i) { k.style.setProperty("--k", (0.5 + 0.32 * Math.sin(1.1 * t * (1 + 0.23 * i) + 1.7 * i) * ramp(t, T0 + 1.2, 0.8)).toFixed(3)); });
+  });
+  A.tw("#given", -1, 0, { x: 1062, y: 352, o: 0 }).tw("#given", T0 + 1.1, 0.45, { o: 1 }).tw("#given", S2, 0.3, { o: 0 });
+  A.tw("#given .no", -1, 0, { "--o": 0 }).tw("#given .no", T0 + 2.5, 0.4, { "--o": 1 });
+
+  /* ---- 2 · develop: tries that stop short and are reset, then the one that works ---- */
+  A.tw("#ed", -1, 0, { x: LX, y: PY, o: 0 }).tw("#ed", S2 + 0.15, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#ed", S3, 0.35, { o: 0 });
+  A.tw("#vp", -1, 0, { x: RX, y: PY, o: 0 }).tw("#vp", S2 + 0.35, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#vp", S4, 0.35, { o: 0 });
+  // [start, duration, last frame] of each try (seconds after S2), and when each is reset
+  var TRY = [[2.2, 1.0, 14], [4.1, 1.0, 21], [6.0, 2.5, NR]], RST = [[3.5, 0.35], [5.4, 0.35]], T_OK = S2 + TRY[2][0] + TRY[2][1];
+  var LT = [0.9, 1.3, 1.6, 1.9, 3.3, 8.9, 9.1, 9.5, 9.7, 10.0];                 // seconds after S2 at which each line starts
+  A.$("#ed .ln").forEach(function (el, i) {
+    var t = el.querySelector(".t"), em = el.querySelector("em"), d = 0.012 * t.textContent.length + 0.08;
+    A.tw(t, -1, 0, { "--p": 0 }).tw(t, S2 + LT[i], d, { "--p": 1 }, "lin");
+    if (em) A.tw(em, -1, 0, { "--q": 0 }).tw(em, i === 3 ? T_OK : S2 + LT[i] + d + 0.1, 0.25, { "--q": 1 });
+  });
+  A.tw("#ed .bar b", -1, 0, { o: 0 }).tw("#ed .bar b", S2 + 0.75, 0.3, { o: 1 });
+  var clip = sprite(document.getElementById("sq1"), "replay.webp", D.replay), sq1 = document.getElementById("sq1");
+  var lines = A.$("#ed .ln"), chips = A.$("#tries i"), seq = document.querySelector("#seq .strip"), rst = document.getElementById("rst");
+  var resx = document.querySelector("#res.x"), resk = document.querySelector("#res.k");
+  A.fn("tries", 0, END, function (p, t) {
+    var u = t - S2, f = 0, hl = -1, rs = 0, x = 0, k = 0, dim = 0, st = [0, 0, 0];      // st: 0 not started, 1 running, 2 failed, 3 worked
+    TRY.forEach(function (tr, j) {
+      if (u < tr[0]) return;
+      var q = ramp(u, tr[0], tr[1]); f = q * tr[2]; st[j] = q < 1 ? 1 : j === 2 ? 3 : 2; hl = q < 1 ? 3 : j === 2 ? -1 : 4; x = st[j] === 2 ? 1 : 0; dim = j === 2 ? 0 : 0.5 + 0.5 * x;
+      if (j < 2 && u >= RST[j][0]) { var b = ramp(u, RST[j][0], RST[j][1]); f = (1 - io(b)) * tr[2]; hl = 2; rs = b < 1 ? 1 : ramp(u, RST[j][0] + RST[j][1], 0.25) < 1 ? 1 : 0; x = 0; dim = 0.5 * (1 - b); }
+    });
+    if (t >= T_OK) k = 1;
+    if (t >= S3) hl = -1;
+    clip(f); sq1.style.setProperty("--dim", dim.toFixed(2)); rst.style.setProperty("--o", rs); resx.style.setProperty("--x", x); resk.style.setProperty("--k", k);
+    lines.forEach(function (l, i) { l.style.setProperty("--h", i === hl ? 1 : 0); });
+    [[0, st[0]], [1, st[1]], [3, st[2]]].forEach(function (c) { var e = chips[c[0]]; e.style.setProperty("--on", c[1] ? 1 : 0); e.style.setProperty("--end", c[1] > 1 ? 1 : 0); e.style.setProperty("--ok", c[1] === 3 ? 1 : 0); });
+    chips[2].style.setProperty("--on", u >= RST[1][0] + 0.3 ? 1 : 0);
+    seq.style.setProperty("--p", ramp(u, TRY[2][0], TRY[2][1]).toFixed(3));
+  });
+  A.tw("#seq", -1, 0, { o: 0 }).tw("#seq", S2 + TRY[2][0] - 0.2, 0.3, { o: 1 });
+  A.tw("#seq b", -1, 0, { "--o": 0 }).tw("#seq b", S2 + LT[6] + 0.45, 0.3, { "--o": 1 }, "back");
+
+  /* ---- 3 · submit ---- */
+  A.tw("#files", -1, 0, { x: LX, y: PY, o: 0 }).tw("#files", S3 + 0.3, 0.2, { o: 1 }).tw("#files", S4, 0.35, { o: 0 });
+  A.tw("#files .f", -1, 0, { "--o": 0 }).tw("#files .f", S3 + 0.5, 0.4, { "--o": 1 });
+  A.tw("#files .ok", -1, 0, { "--o": 0 }).tw("#files .ok", S3 + 1.5, 0.35, { "--o": 1 });
+
+  /* ---- 4 · evaluate: one replay; what holds at the end earns progress, a short sequence earns efficiency ---- */
+  var EX = 340, EY = 318, CX = 956, TE = S4 + 1.2, DE = 4.4;
+  var CPT = [0.47, 0.50, 0.62, 0.92];        // part of the replay after which each condition is seen to hold
+  var ev = sprite(document.getElementById("sq2"), "replay.webp", D.replay), evs = document.querySelector("#evs .strip");
+  A.fn("eval", 0, END, function (p, t) { var q = ramp(t, TE, DE); ev(q * NR); evs.style.setProperty("--p", q.toFixed(3)); });
+  A.tw("#ev", -1, 0, { x: EX, y: EY + 16, o: 0 }).tw("#ev", S4 + 0.4, 0.45, { y: EY, o: 1 }).tw("#ev", OUT, 0.4, { o: 0 });
+  A.tw("#evs", -1, 0, { x: EX, y: 482, o: 0 }).tw("#evs", S4 + 0.7, 0.4, { o: 1 }).tw("#evs", OUT, 0.4, { o: 0 });
+  A.$(".cp").forEach(function (el, k) {
+    var y = 196 + 56 * k;
+    A.tw(el, -1, 0, { x: CX + 16, y: y, o: 0, "--on": 0 }).tw(el, S4 + 0.6 + 0.1 * k, 0.4, { x: CX, o: 1 }).tw(el, TE + DE * CPT[k], 0.3, { "--on": 1 }).tw(el, OUT, 0.4, { o: 0 });
+  });
+  var TS = TE + DE + 0.3, np = document.getElementById("np"), ne = document.getElementById("ne"), sc = document.getElementById("sc");
+  A.tw("#b-p", -1, 0, { x: CX, y: 428, o: 0 }).tw("#b-p", TS, 0.3, { o: 1 }).tw("#b-p", OUT, 0.4, { o: 0 });
+  A.tw("#b-e", -1, 0, { x: CX, y: 462, o: 0 }).tw("#b-e", TS + 0.6, 0.3, { o: 1 }).tw("#b-e", OUT, 0.4, { o: 0 });
+  A.tw("#b-p u", -1, 0, { "--p": 0 }).tw("#b-p u", TS + 0.1, 0.6, { "--p": PROG / 60 });
+  A.tw("#b-e u", -1, 0, { "--p": 0 }).tw("#b-e u", TS + 0.7, 0.6, { "--p": EFF / 40 });
+  A.fn("np", TS + 0.1, 0.6, function (p) { np.textContent = Math.round(PROG * (1 - Math.pow(1 - p, 3))) + " / 60"; });
+  A.fn("ne", TS + 0.7, 0.6, function (p) { ne.textContent = (EFF * (1 - Math.pow(1 - p, 3))).toFixed(1) + " / 40"; });
+  A.tw("#score", -1, 0, { x: CX, y: 540, o: 0 }).tw("#score", TS + 1.4, 0.4, { o: 1 }).tw("#score", OUT, 0.4, { o: 0 });
+  A.fn("sc", TS + 1.5, 0.9, function (p) { sc.textContent = (SCORE * (1 - Math.pow(1 - p, 3))).toFixed(1); });
+
+  A.start();
+})();
+</script>
+</body>
+</html>
