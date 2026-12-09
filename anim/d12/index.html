@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family XII · Automated Parameter Calibration</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Shared look of the task-family animations. Tokens follow the project page. */
+:root{
+  --bg:#FFFFFF; --sheet:#F5F7F9; --ink:#101826; --ink-2:#2E3846; --muted:#5A6576; --faint:#8E98A6;
+  --line:#E6E9EE; --line-strong:#CDD4DC; --soft:#F1F3F6;
+  --c1:#2773A9; --c2:#B47326; --c3:#24897A; --c4:#7C599D; --c:var(--c1);
+  --f-display:"Inter Tight","Inter","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+.fam-anim{position:relative;width:100%;max-width:1280px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg);
+  font-family:var(--f-body);color:var(--ink);cursor:pointer;-webkit-font-smoothing:antialiased;user-select:none}
+.stage img{display:block}
+
+/* header */
+.hd{position:absolute;left:44px;right:44px;top:22px;display:flex;justify-content:space-between;align-items:baseline}
+.hd .k{font-family:var(--f-mono);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);font-weight:500}
+.hd h1{font-family:var(--f-display);font-size:27px;font-weight:600;letter-spacing:-.02em;margin:2px 0 0}
+.hd .ex{font-size:17px;color:var(--muted)}
+.hd .ex b{color:var(--ink-2);font-weight:600}
+
+/* step rail */
+.rail{position:absolute;left:44px;right:44px;top:92px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rail .st{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;border:0;border-radius:10px;
+  background:var(--soft);color:var(--faint);font:600 21px var(--f-display);letter-spacing:-.01em;cursor:pointer;text-align:left}
+.rail .st .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--faint);font:500 14px var(--f-mono)}
+.rail .st i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:rgba(255,255,255,.75)}
+.rail .st.done{background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.rail .st.done .n{color:var(--c)}
+.rail .st.on{background:var(--c);color:#fff}
+.rail .st.on .n{color:var(--c)}
+
+/* caption */
+.cap{position:absolute;left:44px;right:44px;top:628px;text-align:center}
+.cap b{display:block;font:600 33px/1.2 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+.cap span{display:block;margin-top:8px;font-size:21px;color:var(--muted)}
+
+/* animated elements: x/y give the centre in stage pixels */
+.a{position:absolute;left:0;top:0;will-change:transform,opacity}
+.tile{border-radius:12px;overflow:hidden;background:#3c3c3c;box-shadow:0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tag{font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* control bar under the stage (live page only; not part of the captured frames); it takes the colour --c of the .fam-anim wrapper */
+.ctl{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl .pp{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--c);color:#fff;cursor:pointer}
+.ctl .pp:hover{background:color-mix(in srgb,var(--c) 86%,#000)}
+.ctl .pp:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ctl .pp svg{width:16px;height:16px;fill:currentColor}
+.ctl .i-play,.ctl.paused .i-pause{display:none}
+.ctl.paused .i-play{display:block}
+.ctl .track{flex:1;min-width:0;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none;
+  background:linear-gradient(var(--soft),var(--soft)) center/100% 6px no-repeat}
+.ctl .track i{display:block;height:6px;width:0;border-radius:3px;background:var(--c)}
+</style>
+<style>
+/* 1 · input: first the five tasks of the family, then what the agent is given in the example */
+.spc{width:216px}
+.spc .tile{width:216px;height:162px;border:1px solid var(--line);box-shadow:0 0 0 calc(var(--sel,0)*4px) var(--c),0 1px 2px rgba(16,24,38,.08),0 8px 24px rgba(16,24,38,.10)}
+.spc b{display:block;margin-top:12px;text-align:center;font:600 20px var(--f-display);letter-spacing:-.01em;color:var(--ink-2)}
+.spc i{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:99px;background:var(--c);color:#fff;font:600 15px var(--f-display);font-style:normal;opacity:var(--sel,0)}
+.sq{background-repeat:no-repeat}
+.cl{white-space:nowrap}
+#world{width:480px;height:270px}
+/* a parameter: its name and a track from the low to the high end of its range. --t: the true (or set) value, --m: the measured one */
+.pr{position:relative;opacity:var(--o,1);transform:translateY(calc((1 - var(--o,1))*8px))}
+.pr b{display:block;font:600 19px var(--f-display);color:var(--ink-2)}
+.pr .trk{position:relative;height:30px;margin-top:4px}
+.pr .trk::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--line-strong)}
+.pr .rg{display:flex;justify-content:space-between;font:500 13px var(--f-mono);color:var(--faint);margin-top:-1px}
+.pr .q{position:absolute;left:50%;top:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--c);color:var(--c);font:700 17px var(--f-display)}
+.pr .ring,.pr .dot{position:absolute;top:15px;border-radius:50%;transform:translate(-50%,-50%)}
+.pr .ring{left:calc(var(--t,.5)*100%);width:22px;height:22px;border:3px solid #fff;opacity:var(--r,0)}
+.pr .dot{left:calc(var(--m,.5)*100%);width:12px;height:12px;background:#C9A6F0;opacity:var(--d,0)}
+.pr em{position:absolute;right:0;top:-2px;font:700 19px var(--f-display);font-style:normal;color:#7BD3A6;opacity:var(--k,0)}
+#pm{width:290px;display:grid;gap:18px}
+#given{width:280px}
+#given .tag{display:block;margin-bottom:10px}
+#given .big{font:600 32px/1.1 var(--f-display);letter-spacing:-.02em;color:var(--ink)}
+#given .sm{font:500 19px/1.35 var(--f-display);color:var(--muted);margin:8px 0 32px}
+#given .no{display:flex;align-items:flex-start;gap:12px;margin-top:12px;font:500 22px/1.2 var(--f-display);color:var(--ink-2);
+  opacity:var(--o,0);transform:translateX(calc((1 - var(--o,0))*14px))}
+#given .no svg{width:26px;height:26px;color:#C2483A;flex:none}
+
+/* 2 · develop: the estimator on the left; on the right it rehearses on a system whose values the agent set itself */
+#ed{width:504px;height:418px;border-radius:14px;background:#111A28;color:#D6DEE9;box-shadow:0 10px 30px rgba(16,24,38,.18);overflow:hidden}
+#ed .bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;background:#1B2637;font:500 14px var(--f-mono);color:#8FA0B5}
+#ed .bar i{width:10px;height:10px;border-radius:50%;background:#3A485C}
+#ed .bar span{margin-left:8px}
+#ed .bar b{margin-left:auto;display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:99px;background:#26344A;color:#C9D6E6;font-weight:500}
+#ed .bar b svg{width:16px;height:13px}
+#ed .ln{height:30px;padding:0 18px;display:flex;align-items:center;font:400 15.5px var(--f-mono);white-space:pre}
+#ed .ln:nth-child(2){margin-top:9px}
+#ed .ln .t{display:inline-block;clip-path:inset(0 calc((1 - var(--p,0))*100%) 0 0)}
+#ed .ln.c{color:#7F93AB}
+#ed .ln.c .t{color:#8FB6DC}
+#ed .ln em{font-style:normal;color:#7BD3A6;margin-left:auto;opacity:var(--q,0)}
+#ed .ln u{text-decoration:none;color:#E8C27A}
+
+#vp{width:668px;height:418px;border-radius:14px;background:#0E141D;overflow:hidden;box-shadow:0 10px 30px rgba(16,24,38,.18)}
+#ob{position:absolute;left:16px;top:16px;width:392px;height:221px;border-radius:10px}
+#vp .lg{position:absolute;left:26px;top:26px;padding:5px 12px;border-radius:99px;background:rgba(14,20,29,.78);color:#fff;font:500 15px var(--f-body);white-space:nowrap}
+#loop{position:absolute;left:16px;top:258px;width:392px;display:grid;gap:9px}
+#loop .nd{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:10px;font:600 17px var(--f-display);
+  color:color-mix(in srgb,#fff calc(var(--on,0)*100%),#8FA0B5);background:color-mix(in srgb,var(--c) calc(var(--on,0)*100%),#1B2637);
+  border:1.5px solid color-mix(in srgb,var(--c) calc(var(--on,0)*100%),#33435A)}
+#loop .nd span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.14);font:500 13px var(--f-mono)}
+#vs2{position:absolute;left:432px;top:16px;width:220px;display:grid;gap:20px}
+#vs2 .tt{font:500 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#8FA0B5}
+#vs2 .pr b{color:#D6DEE9;font-size:17px}
+#vs2 .pr .trk::before{background:#33435A}
+#vs2 .key{display:grid;gap:8px;margin-top:2px;font:500 14px var(--f-body);color:#8FA0B5}
+#vs2 .key span{display:flex;align-items:center;gap:9px}
+#vs2 .key i{flex:none;border-radius:50%}
+#vs2 .key .kr{width:16px;height:16px;border:2.5px solid #fff}
+#vs2 .key .kd{width:10px;height:10px;margin:0 3px;background:#C9A6F0}
+
+/* 3 · submission */
+#files{width:504px;display:grid;gap:14px}
+#files .f{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--sheet);border:1px solid var(--line);opacity:var(--o,0);
+  transform:translateY(calc((1 - var(--o,0))*10px))}
+#files .f svg{width:36px;height:36px;color:var(--c)}
+#files .f b{display:block;font:500 21px var(--f-mono);color:var(--ink)}
+#files .f span{display:block;font-size:18px;color:var(--muted);margin-top:2px}
+#files .f ul{margin:8px 0 0;padding:0;list-style:none;font-size:18px;color:var(--muted);line-height:1.5}
+#files .f{align-items:start}
+#files .ok{justify-self:start;padding:10px 18px;border-radius:99px;background:var(--c);color:#fff;font:600 19px var(--f-display);opacity:var(--o,0)}
+
+/* 4 · evaluation: the program alone on new systems; the values it returns against the true ones */
+.ev{width:404px;height:182px;border-radius:12px;background-color:#cfd8dc}
+.lb b{font:600 20px var(--f-display);color:var(--ink)}
+#sys{display:flex;align-items:center;gap:9px}
+#sys span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:600 15px var(--f-mono);
+  color:color-mix(in srgb,#fff calc(var(--on,0)*100%),var(--faint));background:color-mix(in srgb,var(--c) calc(var(--on,0)*100%),#fff);
+  border:2px solid color-mix(in srgb,var(--c) calc(var(--on,0)*100%),var(--line-strong))}
+#sys b{margin-right:6px;font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#cmp{width:320px}
+#cmp .hd2{display:grid;grid-template-columns:1fr 64px 26px 64px;align-items:end;gap:8px;margin-bottom:8px;font:500 13px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:center}
+#cmp .row{display:grid;grid-template-columns:1fr 64px 26px 64px;align-items:center;gap:8px;height:50px;border-top:1px solid var(--line);font:600 18px var(--f-display);color:var(--ink-2);white-space:nowrap}
+#cmp .row i{justify-self:center;width:20px;height:20px;border-radius:50%}
+#cmp .row .e{background:var(--c)}
+#cmp .row .t{border:3.5px solid var(--ink-2)}
+#cmp .row u{justify-self:center;text-decoration:none;font:700 19px var(--f-display);color:color-mix(in srgb,var(--c) calc(var(--on,0)*100%),var(--line-strong))}
+#score{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+#score span{font-size:20px;color:var(--muted)}
+#score b{font:700 56px var(--f-display);letter-spacing:-.03em;color:var(--c);font-variant-numeric:tabular-nums}
+#sub{font-size:18px;color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-img" viewBox="0 0 16 13"><rect x=".8" y=".8" width="14.4" height="11.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 10.5 6 6.5l2.6 2.6 1.8-1.7 3 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-no" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 8.5l9 9m0-9-9 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 36 36"><path d="M8 3h13l8 8v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M21 3v8h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 18 18"><path d="M3 9.5 7.2 13.5 15 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ar" viewBox="0 0 26 14"><path d="M1 7h21m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 36 36"><path d="M9 32V5m0 2h17l-4 6 4 6H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-nr" viewBox="0 0 22 22"><path d="M4.5 11a6.5 6.5 0 1 0 2-4.7M4 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19 19 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="fam-anim" style="--c:var(--c4)"><div class="stage" id="stage">
+  <div class="hd">
+    <div><div class="k">Diagnosis · Family XII</div><h1>Automated Parameter Calibration</h1></div>
+    <div class="ex">Example task <b>D12.5 · Tray and ball</b></div>
+  </div>
+  <div class="rail"></div>
+  <div class="cap"></div>
+
+  <!-- 1 · input. Every task of the family is a different system with three quantities to measure; one of them is the example -->
+  <div class="a spc"><div class="tile"><img src="assets/sp0.webp" alt=""></div><b>Balancing robot</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp1.webp" alt=""></div><b>Humanoid joints</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp2.webp" alt=""></div><b>Quadruped feet</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp3.webp" alt=""></div><b>Flexible panel</b></div>
+  <div class="a spc"><div class="tile"><img src="assets/sp4.webp" alt=""></div><i>Example</i><b>Tray and ball</b></div>
+  <!-- the example: a simulator of the arm, tray and ball, and three contact parameters whose values are to be measured -->
+  <div class="a tag cl" id="l-world">The simulator · an arm moves a tray with a ball</div>
+  <div class="a tile sq" id="world"></div>
+  <div class="a tag cl" id="l-pm">Three values to measure</div>
+  <div class="a" id="pm"></div>
+  <div class="a" id="given">
+    <span class="tag">Given</span>
+    <div class="big">A simulator</div>
+    <div class="sm">the three parameters and their ranges</div>
+    <span class="tag">Not given</span>
+    <div class="no"><svg><use href="#i-no"/></svg>their values in the test systems</div>
+  </div>
+
+  <!-- 2 · development -->
+  <div class="a" id="ed">
+    <div class="bar"><i></i><i></i><i></i><span>agent · 60 min</span></div>
+    <div class="ln c"><span class="t"># estimator.py: must work on any new system</span></div>
+    <div class="ln"><span class="t">def estimate(original_world, ticket, client):</span></div>
+    <div class="ln"><span class="t">    for move in tilt_and_shake():</span></div>
+    <div class="ln"><span class="t">        frames = client.execute(move)</span></div>
+    <div class="ln"><span class="t">        path.add(find_ball(frames))</span></div>
+    <div class="ln"><span class="t">    values = fit(simulator, path)</span></div>
+    <div class="ln"><span class="t">    return values</span></div>
+    <div class="ln c"><span class="t"># rehearse on a system whose values I set</span></div>
+    <div class="ln"><span class="t">$ <u>test_submission</u> --parameters mine</span><em>✓ close</em></div>
+    <div class="ln"><span class="t">$ <u>public_check</u></span><em>✓ valid</em></div>
+    <div class="ln"><span class="t">$ <u>submit</u></span><em>✓ accepted</em></div>
+  </div>
+  <div class="a" id="vp">
+    <div class="sq" id="ob"></div>
+    <div class="lg">Rehearsal</div>
+    <div id="loop">
+      <div class="nd"><span>1</span>Move the tray</div>
+      <div class="nd"><span>2</span>Watch the ball</div>
+      <div class="nd"><span>3</span>Fit the three values</div>
+    </div>
+    <div id="vs2"><div class="tt">Measured vs set</div></div>
+  </div>
+
+  <!-- 3 · submission -->
+  <div class="a" id="files">
+    <div class="f"><svg><use href="#i-file"/></svg><div><b>estimator.zip</b><ul><li>estimator.py · estimate(…)</li><li>runs experiments, returns three values</li></ul></div></div>
+    <div class="ok">✓ Submitted</div>
+  </div>
+
+  <!-- 4 · evaluation -->
+  <div class="a" id="sys"><b>New systems</b><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+  <div class="a lb cl" id="lb-s"><b>Simulated with the returned values</b></div>
+  <div class="a lb cl" id="lb-t"><b>With the true values</b></div>
+  <div class="a tile sq ev" id="ev-s"></div>
+  <div class="a tile sq ev" id="ev-t"></div>
+  <div class="a" id="cmp">
+    <div class="hd2"><span></span><span>returned</span><span></span><span>true</span></div>
+  </div>
+  <div class="a" id="score"><span>Score</span><b id="sc">0.0</b><span>/ 100</span></div>
+  <div class="a" id="sub">how close the values are · mean of 5 new systems</div>
+</div></div>
+
+<script>
+window.D12={"orig":{"n":60,"cols":8,"rows":8},"obs":{"n":60,"cols":8,"rows":8},"par":[{"key":"sliding_friction","name":"Sliding friction","orig":0.12,"lo":0.06,"hi":0.22},{"key":"rolling_resistance","name":"Rolling resistance","orig":0.0028,"lo":0.001,"hi":0.008},{"key":"restitution","name":"Bounce","orig":0.65,"lo":0.5,"hi":0.8}],"et":{"n":84,"cols":9,"rows":10},"es":{"n":84,"cols":9,"rows":10}};
+</script>
+<script>
+/* Tiny deterministic timeline for the task-family animations.
+ *
+ * Every visual state is a pure function of the time t (seconds), so the same
+ * page can play live in a browser and be captured frame by frame (render.py
+ * calls window.__seek(t)).
+ *
+ *   var A = FamAnim(stageElement, durationSeconds);
+ *   A.steps([{t: 0, label: "Input", cap: "...", sub: "..."}, ...]);
+ *   A.tw(selector, t0, dur, {x: [from, to], o: [0, 1]}, "out", stagger);
+ *   A.fn(key, t0, dur, function (p) { ... });      // p runs 0..1
+ *   A.rate = 0.8;                                   // optional: play slower (timeline seconds per real second)
+ *   A.start();
+ *
+ * Opened as index.html#embed (in an iframe) the stage's own header is hidden.
+ * Unless the page is opened with ?capture, start() adds a control bar under the
+ * stage: a pause/play button and a progress bar that can be clicked or dragged.
+ *
+ * Tween properties: x, y (centre of the element in stage pixels), s (scale),
+ * r (degrees), o (opacity), and any CSS custom property ("--p").
+ * A value is [from, to], a single "to" (from = value at that moment), or a
+ * function (el, i) returning either.
+ */
+(function () {
+  "use strict";
+  var EASE = {
+    lin: function (p) { return p; },
+    out: function (p) { return 1 - Math.pow(1 - p, 3); },
+    inout: function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; },
+    back: function (p) { var c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  };
+  var DEF = { x: 0, y: 0, s: 1, r: 0, o: 1 };
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  window.FamAnim = function (stage, dur) {
+    var tracks = new Map(), fns = {}, steps = [], built = false, api = { dur: dur, rate: 1 }, prog = null, ctl = null;
+    var W = 1280, H = 720;
+
+    function $(sel) {
+      if (typeof sel === "string") return Array.prototype.slice.call(stage.querySelectorAll(sel));
+      if (sel.nodeType) return [sel];
+      return Array.prototype.slice.call(sel);
+    }
+    api.$ = $;
+
+    api.tw = function (sel, t0, d, props, ease, stagger) {
+      $(sel).forEach(function (el, i) {
+        var m = tracks.get(el); if (!m) { m = {}; tracks.set(el, m); }
+        Object.keys(props).forEach(function (k) {
+          var v = props[k]; if (typeof v === "function") v = v(el, i);
+          var a = null, b = v; if (Array.isArray(v)) { a = v[0]; b = v[1]; }
+          (m[k] = m[k] || []).push({ t0: t0 + i * (stagger || 0), d: d, a: a, b: b, e: EASE[ease] || EASE.out });
+        });
+      });
+      return api;
+    };
+    api.set = function (sel, props) { return api.tw(sel, -1, 0, props); };
+    api.fn = function (key, t0, d, f) { (fns[key] = fns[key] || []).push({ t0: t0, d: d, f: f }); return api; };
+
+    api.steps = function (list) {
+      steps = list;
+      var rail = stage.querySelector(".rail"), h = "";
+      list.forEach(function (s, i) {
+        h += '<button type="button" class="st" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="l">' + s.label + '</span><i></i></button>';
+      });
+      rail.innerHTML = h;
+      rail.addEventListener("click", function (e) {
+        var b = e.target.closest(".st"); if (!b) return;
+        e.stopPropagation(); api.seek(steps[+b.dataset.i].t + 0.001); api.play();
+      });
+      return api;
+    };
+
+    function build() {
+      tracks.forEach(function (m) {
+        Object.keys(m).forEach(function (k) {
+          var l = m[k]; l.sort(function (p, q) { return p.t0 - q.t0; });
+          var prev = k in DEF ? DEF[k] : 0;
+          l.forEach(function (w) { if (w.a === null) w.a = prev; prev = w.b; });
+        });
+      });
+      Object.keys(fns).forEach(function (k) { fns[k].sort(function (p, q) { return p.t0 - q.t0; }); });
+      built = true;
+    }
+    function val(l, t) {
+      var w = l[0];
+      for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+      if (t <= w.t0) return w.a;
+      var p = w.d > 0 ? clamp((t - w.t0) / w.d) : 1;
+      return w.a + (w.b - w.a) * w.e(p);
+    }
+
+    api.t = 0;
+    api.seek = function (t) {
+      if (!built) build();
+      t = ((t % dur) + dur) % dur; api.t = t;
+      tracks.forEach(function (m, el) {
+        var v = {}, k;
+        for (k in m) v[k] = val(m[k], t);
+        var x = "x" in v ? v.x : null, y = "y" in v ? v.y : null;
+        if (x !== null || y !== null || "s" in v || "r" in v) {
+          el.style.transform = "translate(" + (x || 0) + "px," + (y || 0) + "px) translate(-50%,-50%) rotate(" + (v.r || 0) + "deg) scale(" + ("s" in v ? v.s : 1) + ")";
+        }
+        if ("o" in v) { el.style.opacity = v.o; el.style.visibility = v.o < 0.004 ? "hidden" : "visible"; }
+        for (k in v) if (k.charCodeAt(0) === 45) el.style.setProperty(k, v[k]);
+      });
+      Object.keys(fns).forEach(function (k) {
+        var l = fns[k], w = l[0];
+        for (var i = 0; i < l.length; i++) { if (l[i].t0 <= t) w = l[i]; else break; }
+        w.f(w.d > 0 ? clamp((t - w.t0) / w.d) : (t >= w.t0 ? 1 : 0), t);
+      });
+      // step rail and caption
+      var cur = 0;
+      for (var i = 0; i < steps.length; i++) if (steps[i].t <= t) cur = i;
+      var t0 = steps[cur].t, t1 = cur + 1 < steps.length ? steps[cur + 1].t : dur;
+      $(".rail .st").forEach(function (b, i) {
+        b.className = "st" + (i === cur ? " on" : i < cur ? " done" : "");
+        b.style.setProperty("--p", i === cur ? clamp((t - t0) / (t1 - t0)) : 0);
+      });
+      var cap = stage.querySelector(".cap");
+      if (cap.dataset.i !== String(cur)) {
+        cap.dataset.i = cur;
+        cap.innerHTML = "<b>" + steps[cur].cap + "</b>" + (steps[cur].sub ? "<span>" + steps[cur].sub + "</span>" : "");
+      }
+      var fin = clamp((t - t0) / 0.4), fout = clamp((t1 - t) / 0.3);
+      cap.style.opacity = Math.min(fin, fout);
+      cap.style.transform = "translateY(" + (1 - EASE.out(fin)) * 10 + "px)";
+      if (prog) prog.style.width = t / dur * 100 + "%";
+    };
+
+    // live playback
+    var raf = 0, last = 0, playing = false;
+    function tick(now) {
+      if (!playing) return;
+      api.seek(api.t + api.rate * Math.min(0.1, (now - last) / 1000)); last = now;
+      raf = requestAnimationFrame(tick);
+    }
+    function state() {
+      stage.classList.toggle("paused", !playing);
+      if (ctl) { ctl.classList.toggle("paused", !playing); ctl.querySelector(".pp").setAttribute("aria-label", playing ? "Pause" : "Play"); }
+    }
+    api.play = function () { if (playing) return; playing = true; state(); last = performance.now(); raf = requestAnimationFrame(tick); };
+    api.pause = function () { playing = false; state(); cancelAnimationFrame(raf); };
+    api.toggle = function () { playing ? api.pause() : api.play(); };
+
+    function controls() {
+      ctl = document.createElement("div"); ctl.className = "ctl";
+      ctl.innerHTML = '<button type="button" class="pp" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M5 2.5l8.5 5.5L5 13.5z"/></svg></button>' +
+        '<div class="track"><i></i></div>';
+      stage.parentNode.appendChild(ctl);
+      prog = ctl.querySelector(".track i");
+      ctl.querySelector(".pp").addEventListener("click", api.toggle);
+      var track = ctl.querySelector(".track"), drag = false;
+      function scrub(e) { var r = track.getBoundingClientRect(); api.seek(clamp((e.clientX - r.left) / r.width) * dur * 0.9999); }
+      track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); scrub(e); });
+      track.addEventListener("pointermove", function (e) { if (drag) scrub(e); });
+      track.addEventListener("pointerup", function () { drag = false; });
+      track.addEventListener("pointercancel", function () { drag = false; });
+    }
+    function fit() {
+      // data-crop="76" on the wrapper hides the stage's own header (used when the page already shows the family title)
+      var box = stage.parentNode, k = box.clientWidth / W, crop = +box.dataset.crop || 0;
+      stage.style.transform = "translateY(" + (-crop * k) + "px) scale(" + k + ")";
+      box.style.height = (H - crop) * k + (ctl ? ctl.offsetHeight : 0) + "px";
+    }
+    api.start = function () {
+      var capture = /[?&]capture/.test(location.search);
+      if (location.hash === "#embed") { stage.parentNode.dataset.crop = 84; document.documentElement.style.overflow = "hidden"; }
+      if (!capture) controls();
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(stage.parentNode); else window.addEventListener("resize", fit);
+      stage.addEventListener("click", api.toggle);
+      api.seek(0);
+      // for render.py: real seconds, i.e. the timeline at the chosen playback rate
+      window.__seek = function (s) { api.seek(s * api.rate); }; window.__dur = dur / api.rate;
+      var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      ready.then(function () {
+        window.__ready = true;
+        if (!capture) api.play();
+      });
+      return api;
+    };
+    return api;
+  };
+})();
+</script>
+<script>
+(function () {
+  var S1 = 0, T0 = 2.6, S2 = 7.4, S3 = 17.6, S4 = 20.2, END = 29.6, OUT = END - 0.45;
+  var SCORE = 94.0;             // leaderboard score on D12.5 of the agent shown (mean of its two runs)
+  var D = window.D12, P = D.par;
+  var stage = document.getElementById("stage");
+  var A = FamAnim(stage, END);
+  A.rate = 0.8;                 // plays a little slower than the timeline below is written
+
+  A.steps([
+    { t: S1, label: "Input", cap: "The agent gets a simulator and the names of the parameters to measure." },
+    { t: S2, label: "Develop", cap: "It writes a program that experiments on a system and measures them." },
+    { t: S3, label: "Submit", cap: "It submits the program." },
+    { t: S4, label: "Evaluate", cap: "The program runs alone on new systems; its values are compared with the truth." }
+  ]);
+
+  var LX = 296, RX = 902, PY = 365;
+  function ramp(t, t0, d) { var p = (t - t0) / d; return p < 0 ? 0 : p > 1 ? 1 : p; }
+  function io(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  // a sheet of frames as a background: sprite(el, file, meta) returns a function that shows frame i
+  function sprite(e, file, m) {
+    e.style.backgroundImage = "url(assets/" + file + ")"; e.style.backgroundSize = m.cols * 100 + "% " + m.rows * 100 + "%";
+    var last = -1;
+    return function (i) {
+      i = Math.max(0, Math.min(m.n - 1, Math.round(i))); if (i === last) return; last = i;
+      e.style.backgroundPosition = (i % m.cols) * 100 / (m.cols - 1) + "% " + Math.floor(i / m.cols) * 100 / Math.max(1, m.rows - 1) + "%";
+    };
+  }
+
+  /* ---- 1 · the family, then the example ---- */
+  A.$(".spc").forEach(function (c, i) {
+    var x = 144 + 248 * i;
+    A.tw(c, -1, 0, { x: x, y: 380, o: 0, "--sel": 0 }).tw(c, 0.3 + 0.16 * i, 0.5, { y: 360, o: 1 });
+    if (i === 4) A.tw(c, 1.85, 0.3, { "--sel": 1 }).tw(c, T0 + 0.1, 0.35, { o: 0 });
+    else A.tw(c, 2.05, 0.4, { o: 0.3 }).tw(c, T0, 0.3, { o: 0 });
+  });
+  var pm = document.getElementById("pm"), vs2 = document.getElementById("vs2"), rows = [];
+  P.forEach(function (p) {            // the three parameters: with their ranges in the input, as measured-vs-set tracks in the rehearsal
+    var a = document.createElement("div"); a.className = "pr";
+    a.innerHTML = "<b>" + p.name + '</b><div class="trk"><span class="q">?</span></div><div class="rg"><span>' + p.lo + "</span><span>" + p.hi + "</span></div>";
+    pm.appendChild(a);
+    var b = document.createElement("div"); b.className = "pr";
+    b.innerHTML = "<b>" + p.name + '</b><em>✓</em><div class="trk"><i class="ring"></i><i class="dot"></i></div>';
+    vs2.appendChild(b); rows.push(b);
+  });
+  var key = document.createElement("div"); key.className = "key";
+  key.innerHTML = '<span><i class="kr"></i>set by the agent</span><span><i class="kd"></i>measured by its program</span>'; vs2.appendChild(key);
+  var sc0 = sprite(document.getElementById("world"), "or.webp", D.orig);
+  A.fn("orig", 0, S2 + 1, function (p, t) { sc0(ramp(t, T0 + 0.5, 4.4) * (D.orig.n - 1)); });
+  function inp(sel, x, y, t) { A.tw(sel, -1, 0, { x: x, y: y + 16, o: 0 }).tw(sel, T0 + t, 0.5, { y: y, o: 1 }).tw(sel, S2, 0.3, { o: 0 }); }
+  inp("#l-world", 284, 212, 0.3); inp("#world", 284, 366, 0.3);
+  inp("#l-pm", 706, 212, 1.2); inp("#pm", 706, 366, 1.2);
+  A.tw("#pm .pr", -1, 0, { "--o": 0 }).tw("#pm .pr", T0 + 1.4, 0.4, { "--o": 1 }, "out", 0.3);
+  A.tw("#given", -1, 0, { x: 1072, y: 360, o: 0 }).tw("#given", T0 + 1.0, 0.45, { o: 1 }).tw("#given", S2, 0.3, { o: 0 });
+  A.tw("#given .no", -1, 0, { "--o": 0 }).tw("#given .no", T0 + 3.1, 0.4, { "--o": 1 });
+
+  /* ---- 2 · develop: the estimator, and one rehearsal of it ---- */
+  A.tw("#ed", -1, 0, { x: LX, y: PY, o: 0 }).tw("#ed", S2 + 0.15, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#ed", S3, 0.35, { o: 0 });
+  A.tw("#vp", -1, 0, { x: RX, y: PY, o: 0 }).tw("#vp", S2 + 0.35, 0.45, { y: [PY + 16, PY], o: 1 }).tw("#vp", S4, 0.35, { o: 0 });
+  var LT = [0.9, 1.5, 2.5, 3.1, 3.8, 5.0, 5.8, 6.7, 7.3, 8.6, 9.1];           // seconds after S2 at which each line starts
+  var T_RUN = S2 + 2.5, DR = 4.4, T_FIT = S2 + 5.0, DF = 1.5;                  // the experiment plays; then the values are fitted
+  A.$("#ed .ln").forEach(function (el, i) {
+    var t = el.querySelector(".t"), em = el.querySelector("em"), d = 0.012 * t.textContent.length + 0.08;
+    A.tw(t, -1, 0, { "--p": 0 }).tw(t, S2 + LT[i], d, { "--p": 1 }, "lin");
+    if (em) A.tw(em, -1, 0, { "--q": 0 }).tw(em, S2 + LT[i] + d + (i === 8 ? 0.45 : 0.12), 0.25, { "--q": 1 });
+  });
+  // where the tracks start and end. The rings (values set for this rehearsal) are placed for illustration; the dots start at the
+  // original model's values (0.12, 0.0028, 0.65 within the published ranges) and move onto the rings while the program fits.
+  var SET = [0.74, 0.6, 0.2], ORIG = P.map(function (p) { return (p.orig - p.lo) / (p.hi - p.lo); });
+  var ob = sprite(document.getElementById("ob"), "ob.webp", D.obs), nd = A.$("#loop .nd");
+  A.fn("rehearsal", 0, S4 + 0.5, function (p, t) {
+    ob(ramp(t, T_RUN, DR) * (D.obs.n - 1));
+    var run = t >= T_RUN && t < T_FIT, on = t >= T_FIT && t < T_FIT + DF + 0.3 ? 2 : run ? Math.floor((t - T_RUN) / 0.42) % 2 : -1;
+    nd.forEach(function (n, j) { n.style.setProperty("--on", j === on ? 1 : 0); });
+    rows.forEach(function (r, k) {
+      var q = ramp(t, T_FIT + 0.12 * k, DF - 0.3), e = io(q), w = Math.sin(q * Math.PI * 3) * (1 - q) * 0.12;   // overshoots a little, then settles
+      r.style.setProperty("--t", SET[k]); r.style.setProperty("--m", ORIG[k] + (SET[k] - ORIG[k]) * e + w);
+    });
+  });
+  A.tw("#vs2 .pr", -1, 0, { "--r": 0, "--d": 0, "--k": 0 }).tw("#vs2 .pr", S2 + 1.3, 0.4, { "--r": 1 }, "out", 0.15)
+    .tw("#vs2 .pr", T_RUN + 0.6, 0.4, { "--d": 1 }, "out", 0.15).tw("#vs2 .pr", T_FIT + DF, 0.3, { "--k": 1 }, "out", 0.14);
+
+  /* ---- 3 · submit ---- */
+  A.tw("#files", -1, 0, { x: LX, y: PY, o: 0 }).tw("#files", S3 + 0.3, 0.2, { o: 1 }).tw("#files", S4, 0.35, { o: 0 });
+  A.tw("#files .f", -1, 0, { "--o": 0 }).tw("#files .f", S3 + 0.5, 0.4, { "--o": 1 });
+  A.tw("#files .ok", -1, 0, { "--o": 0 }).tw("#files .ok", S3 + 1.6, 0.35, { "--o": 1 });
+
+  /* ---- 4 · evaluate: five new systems; one of them is pictured ---- */
+  var SX = 246, TX = 674, CX = 1068, TY = 346, TE = S4 + 1.2, DE = 5.4;
+  var cmp = document.getElementById("cmp");
+  P.forEach(function (p) { var r = document.createElement("div"); r.className = "row"; r.innerHTML = "<span>" + p.name + '</span><i class="e"></i><u>≈</u><i class="t"></i>'; cmp.appendChild(r); });
+  var es = sprite(document.getElementById("ev-s"), "es.webp", D.es), et = sprite(document.getElementById("ev-t"), "et.webp", D.et);
+  A.fn("eval", 0, END, function (p, t) { var f = ramp(t, TE, DE) * (D.es.n - 1); es(f); et(f); });
+  function ev(sel, x, y, t) { A.tw(sel, -1, 0, { x: x, y: y + 16, o: 0 }).tw(sel, S4 + t, 0.45, { y: y, o: 1 }).tw(sel, OUT, 0.4, { o: 0 }); }
+  ev("#sys", 460, 186, 0.4); ev("#lb-s", SX, 232, 0.6); ev("#ev-s", SX, TY, 0.6); ev("#lb-t", TX, 232, 0.9); ev("#ev-t", TX, TY, 0.9);
+  ev("#cmp", CX, 300, 1.1);
+  A.$("#sys span").forEach(function (el, k) { A.tw(el, -1, 0, { "--on": 0 }).tw(el, TE + DE * k / 5, 0.3, { "--on": 1 }); });
+  A.$("#cmp u").forEach(function (el, k) { A.tw(el, -1, 0, { "--on": 0 }).tw(el, TE + 1.6 + 0.7 * k, 0.3, { "--on": 1 }); });
+  A.tw("#score", -1, 0, { x: CX, y: 476, o: 0 }).tw("#score", TE + DE - 1.3, 0.4, { o: 1 }).tw("#score", OUT, 0.4, { o: 0 });
+  A.tw("#sub", -1, 0, { x: 460, y: 476, o: 0 }).tw("#sub", TE + 1.4, 0.4, { o: 1 }).tw("#sub", OUT, 0.4, { o: 0 });
+  var sc = document.getElementById("sc");
+  A.fn("sc", TE + DE - 1.2, 1.0, function (p) { sc.textContent = (SCORE * (1 - Math.pow(1 - p, 3))).toFixed(1); });
+
+  A.start();
+})();
+</script>
+</body>
+</html>
