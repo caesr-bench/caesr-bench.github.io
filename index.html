@@ -27,7 +27,7 @@
 <style>
 /* Layout: the first screen is a title page and nothing else (name, expansion, authors, links), set large and centred on a
    full-bleed, drifting wall of the 60 target scenes. The question follows on the same ink, with the four capabilities as an
-   index list (one row each, no boxes; a row opens its category in the leaderboard) and the counts.
+   index list (one row each, no boxes; a row unfolds its three task families) and the counts.
    Colour: the header, the title page, the question and the footer are always dark ink, like the overview video. Between them
    the data sections sit on alternating bands of unbleached paper
    (light theme) or of the same ink (dark theme), with raised cards. Nothing is pure white.
@@ -144,12 +144,15 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .intro-lede{font-size:clamp(15.5px,1.3vw,18px);color:var(--muted);line-height:1.6;max-width:62em;margin:clamp(16px,1.8vw,24px) auto 0;text-wrap:balance}
 .intro-lede strong{color:var(--ink);font-weight:600;display:block}       /* the statement on its own line, the explanation under it */
 /* One row per capability: its name, its question and what it asks for, and what goes in and comes out. The coloured spine is the
-   only category colour; the rows are links, with no boxes and no buttons. */
+   only category colour. A row is a button that unfolds the capability's three task families under it, on the same columns:
+   the family label under the name, the family's name and one-line description under the question. No boxes, no links. */
 .caplist{width:100%;max-width:1120px;text-align:left;border-bottom:1px solid var(--line)}
-.caprow{position:relative;display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr) auto 18px;column-gap:clamp(18px,2.4vw,34px);align-items:center;
-  padding:clamp(16px,1.6vw,20px) 14px clamp(16px,1.6vw,20px) 26px;border-top:1px solid var(--line);text-decoration:none;color:inherit;transition:background .2s}
-.caprow::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:2px;background:var(--c);transition:width .2s}
-.caprow h3{font-size:clamp(22px,2.1vw,28px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.capitem{position:relative;border-top:1px solid var(--line);--g:minmax(0,236px) minmax(0,1fr);--gap:clamp(18px,2.4vw,34px)}
+.capitem::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:2px;background:var(--c);transition:width .2s;pointer-events:none}
+.caphead{font:inherit;letter-spacing:normal;text-wrap:wrap}
+.caprow{display:grid;grid-template-columns:var(--g) auto 18px;column-gap:var(--gap);align-items:center;width:100%;margin:0;
+  padding:clamp(16px,1.6vw,20px) 14px clamp(16px,1.6vw,20px) 26px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.cap-name{font-family:var(--f-display);font-size:clamp(22px,2.1vw,28px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .cap-what{display:grid;gap:3px;min-width:0}
 .cap-what b{font-size:16.5px;font-weight:600;color:var(--ink)}
 .cap-what span{font-size:14.5px;color:var(--muted);line-height:1.5;text-wrap:balance}
@@ -157,15 +160,29 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .cap-flow span{text-align:right}
 .cap-flow i{font-style:normal;color:var(--faint);text-align:center}
 .cap-flow b{color:var(--ink);font-weight:600}
-.cap-go{width:16px;height:16px;display:block;color:var(--faint);transition:transform .2s,color .2s}
-.caprow:hover,.caprow:focus-visible{background:rgba(255,255,255,.04)}
-.caprow:hover::before,.caprow:focus-visible::before{width:5px}
-.caprow:hover .cap-go,.caprow:focus-visible .cap-go{transform:translateX(4px);color:var(--ink)}
+.cap-go{width:16px;height:16px;display:block;color:var(--faint);transition:transform .3s,color .2s}
+.caprow:focus-visible{background:rgba(255,255,255,.04)}
+.capitem.open::before{width:5px}
+.caprow:focus-visible .cap-go{color:var(--ink)}
+@media (hover:hover){.caprow:hover{background:rgba(255,255,255,.04)}.capitem:hover::before{width:5px}.caprow:hover .cap-go{color:var(--ink)}}   /* not on touch, where hover sticks after a tap */
+.capitem.open .cap-go{transform:rotate(180deg);color:var(--ink)}
+/* the three families: the panel opens by growing its one grid row from nothing, so the height needs no measuring */
+.capfams{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.3,.7,.2,1),visibility 0s .34s}
+.capitem.open .capfams{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.3,.7,.2,1)}
+.capfams>div{min-height:0;overflow:hidden}
+.famrow{display:grid;grid-template-columns:var(--g);column-gap:var(--gap);align-items:baseline;padding:8px 66px 8px 26px}
+.famrow:first-child{padding-top:4px}.famrow:last-child{padding-bottom:clamp(20px,2vw,26px)}
+.fam-no{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:color-mix(in srgb,var(--c) 82%,var(--ink))}
+.famrow div{display:grid;gap:2px;min-width:0}
+.famrow b{font-size:16px;font-weight:600;color:var(--ink)}
+.famrow div span{font-size:14.5px;color:var(--muted);line-height:1.5;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.capfams,.capitem.open .capfams,.cap-go{transition:none}}
 @media (max-width:900px){
   .caprow{grid-template-columns:minmax(0,1fr) 18px;row-gap:8px;align-items:start;padding-left:20px;padding-right:6px}
-  .caprow h3{grid-column:1}.cap-go{grid-column:2;grid-row:1;align-self:center}
+  .cap-name{grid-column:1}.cap-go{grid-column:2;grid-row:1;align-self:center}
   .cap-what,.cap-flow{grid-column:1/-1}
   .cap-flow{display:block;white-space:normal;margin-top:2px}.cap-flow i{margin:0 6px}
+  .famrow{grid-template-columns:minmax(0,1fr);row-gap:3px;padding:9px 12px 9px 20px}.famrow div span{text-wrap:pretty}
 }
 .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:clamp(8px,1.8vh,20px)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line-strong);color:var(--ink);background:var(--card);transition:background .2s,border-color .2s,transform .2s}
@@ -577,30 +594,42 @@ img{max-width:100%}
       <p class="intro-lede"><strong>Four capabilities, each tested on its own.</strong> Each category supplies what the earlier ones would have produced, so its score reflects only the part the agent builds.</p>
     </div>
     <div class="caplist" id="caplist">
-      <a class="caprow" href="#leaderboard" data-cat="C1" style="--c:var(--c1)" title="Reconstruction results in the leaderboard">
-        <h3>Reconstruction</h3>
-        <div class="cap-what"><b>What is the scene?</b><span>Rebuild a scene's geometry, appearance and motion from images or specifications.</span></div>
-        <p class="cap-flow"><span>Observations</span><i>→</i><b>scene</b></p>
-        <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <a class="caprow" href="#leaderboard" data-cat="C2" style="--c:var(--c2)" title="Simulation results in the leaderboard">
-        <h3>Simulation</h3>
-        <div class="cap-what"><b>How does it respond?</b><span>From six demonstrations, build a simulator that predicts responses to new control programs.</span></div>
-        <p class="cap-flow"><span>Given scene</span><i>→</i><b>responses</b></p>
-        <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <a class="caprow" href="#leaderboard" data-cat="C3" style="--c:var(--c3)" title="Control results in the leaderboard">
-        <h3>Control</h3>
-        <div class="cap-what"><b>How can we reach a goal?</b><span>Plan actions and build controllers that reach a goal in a provided scene.</span></div>
-        <p class="cap-flow"><span>Given simulator</span><i>→</i><b>goal reached</b></p>
-        <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <a class="caprow" href="#leaderboard" data-cat="C4" style="--c:var(--c4)" title="Diagnosis results in the leaderboard">
-        <h3>Diagnosis</h3>
-        <div class="cap-what"><b>What has changed?</b><span>Use observations and the original simulator's source to find what changed and update it.</span></div>
-        <p class="cap-flow"><span>Old simulator</span><i>→</i><b>what changed</b></p>
-        <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+      <div class="capitem" data-cat="C1" style="--c:var(--c1)">
+        <h3 class="caphead"><button type="button" class="caprow" aria-expanded="false" aria-controls="capfam-C1">
+          <span class="cap-name">Reconstruction</span>
+          <span class="cap-what"><b>What is the scene?</b><span>Rebuild a scene's geometry, appearance and motion from images or specifications.</span></span>
+          <span class="cap-flow"><span>Observations</span><i>→</i><b>scene</b></span>
+          <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="capfams" id="capfam-C1"><div></div></div>
+      </div>
+      <div class="capitem" data-cat="C2" style="--c:var(--c2)">
+        <h3 class="caphead"><button type="button" class="caprow" aria-expanded="false" aria-controls="capfam-C2">
+          <span class="cap-name">Simulation</span>
+          <span class="cap-what"><b>How does it respond?</b><span>From six demonstrations, build a simulator that predicts responses to new control programs.</span></span>
+          <span class="cap-flow"><span>Given scene</span><i>→</i><b>responses</b></span>
+          <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="capfams" id="capfam-C2"><div></div></div>
+      </div>
+      <div class="capitem" data-cat="C3" style="--c:var(--c3)">
+        <h3 class="caphead"><button type="button" class="caprow" aria-expanded="false" aria-controls="capfam-C3">
+          <span class="cap-name">Control</span>
+          <span class="cap-what"><b>How can we reach a goal?</b><span>Plan actions and build controllers that reach a goal in a provided scene.</span></span>
+          <span class="cap-flow"><span>Given simulator</span><i>→</i><b>goal reached</b></span>
+          <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="capfams" id="capfam-C3"><div></div></div>
+      </div>
+      <div class="capitem" data-cat="C4" style="--c:var(--c4)">
+        <h3 class="caphead"><button type="button" class="caprow" aria-expanded="false" aria-controls="capfam-C4">
+          <span class="cap-name">Diagnosis</span>
+          <span class="cap-what"><b>What has changed?</b><span>Use observations and the original simulator's source to find what changed and update it.</span></span>
+          <span class="cap-flow"><span>Old simulator</span><i>→</i><b>what changed</b></span>
+          <svg class="cap-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="capfams" id="capfam-C4"><div></div></div>
+      </div>
     </div>
     <div class="stats num">
       <div class="stat"><b>4</b><span>capabilities</span></div>
@@ -777,13 +806,18 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
     a.tokm=(a.tok[0]+a.tok[1]+a.tok[2]+a.tok[3])/4;});
   D.cats.forEach(function(c){c.families.forEach(function(f){f.cat=c.id;FAMS[f.id]=f})});
   D.tasks.forEach(function(t,i){t.i=i;t.cat=CAT_OF(t.fam)});
-  buildX();buildScatter();buildCompare();buildGallery();applyPin();
+  buildCapFams();buildX();buildScatter();buildCompare();buildGallery();applyPin();
   routeHash();
 }).catch(function(){document.getElementById("xpanel").innerHTML='<p class="empty">The score data could not be loaded. Reload the page to try again.</p>'});
 
-/* ---------- capabilities (in the overview): a row opens its category in the leaderboard ---------- */
-document.getElementById("caplist").addEventListener("click",function(e){var a=e.target.closest("a[data-cat]");if(!a||!D)return;
-  e.preventDefault();xSelect(a.dataset.cat);document.getElementById("xnav").scrollIntoView()});
+/* ---------- capabilities (in the overview): a row unfolds its three task families ---------- */
+function buildCapFams(){
+  D.cats.forEach(function(c){var el=document.querySelector("#capfam-"+c.id+">div"),h="";if(!el)return;
+    c.families.forEach(function(f){h+='<div class="famrow"><span class="fam-no">Family '+ROMAN[f.id]+'</span><div><b>'+esc(f.name)+'</b><span>'+FAM_DESC[f.id]+'</span></div></div>'});
+    el.innerHTML=h});
+}
+document.getElementById("caplist").addEventListener("click",function(e){var b=e.target.closest(".caprow");if(!b)return;
+  var it=b.closest(".capitem"),open=!it.classList.contains("open");it.classList.toggle("open",open);b.setAttribute("aria-expanded",open)});
 
 /* ---------- leaderboard ---------- */
 // One selection at a time: "all" (overall), "C1".."C4" (a category) or "1".."12" (a task family).
