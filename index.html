@@ -182,7 +182,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .fam-out{color:var(--ink);font-weight:600}
 @media (prefers-reduced-motion:reduce){.capfams,.capitem.open .capfams,.cap-go{transition:none}}
 @media (max-width:1180px){.capitem{--n:200px}}
-@media (max-width:1060px){.capitem{--n:170px}}
+@media (max-width:1060px){.capitem{--n:164px}}
 @media (max-width:1000px){
   .caprow{grid-template-columns:minmax(0,1fr) 18px;row-gap:8px;align-items:start;padding-left:20px;padding-right:6px}
   .cap-name{grid-column:1}.cap-go{grid-column:2;grid-row:1;align-self:center}
@@ -807,9 +807,9 @@ var FAM_IO={
   7:["One live episode, no reset","trajectory + final state"],
   8:["One development scene","frozen action sequence"],
   9:["Multiple development scenes","reusable feedback policy"],
-  10:["Videos of original + changed worlds","updated simulator"],
-  11:["1 live probe of the changed world","updated simulator"],
-  12:["Frozen program: own experiments","3 named parameters"]};
+  10:["Old simulator + videos of changed world","updated simulator"],
+  11:["Old simulator + one live probe of changed world","updated simulator"],
+  12:["Old simulator + 3 named parameters","autonomous estimator"]};
 var ROMAN=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
 var CAT_OF=function(f){return "C"+Math.ceil(f/3)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
