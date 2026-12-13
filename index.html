@@ -177,16 +177,18 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .famrow:first-child{padding-top:2px}
 .fam-end{display:block;height:clamp(13px,1.3vw,19px)}             /* the space under the last family, inside the folding panel */
 /* A family row with an animation is a button: it plays "how this family works" right under it, one family at a time.
+   Its play mark leads the row, so the marks of a capability's families form one column under the capability's name.
    The section is always dark, so the animation is too, whatever the page theme. */
 button.famrow{cursor:pointer;transition:background .2s}
-.fam-play{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:10px;vertical-align:-3px;border-radius:50%;
+.fam-play{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:12px;vertical-align:1px;border-radius:50%;
   border:1px solid color-mix(in srgb,var(--c) 60%,transparent);transition:background .2s}
 .fam-play::before{content:"";margin-left:2px;border-left:6px solid var(--c);border-block:4px solid transparent;transition:border-color .2s}
 @media (hover:hover){button.famrow:hover{background:rgba(255,255,255,.04)}button.famrow:hover .fam-play{background:color-mix(in srgb,var(--c) 22%,transparent)}}
 button.famrow:focus-visible{background:rgba(255,255,255,.04);outline:2px solid var(--c);outline-offset:-2px}
 .famrow[aria-expanded="true"]{background:rgba(255,255,255,.06)}
-.famrow[aria-expanded="true"] .fam-play{background:var(--c)}
-.famrow[aria-expanded="true"] .fam-play::before{border-left-color:var(--on-c)}
+.fam-play.none{visibility:hidden}
+button.famrow[aria-expanded="true"] .fam-play{background:var(--c)}
+button.famrow[aria-expanded="true"] .fam-play::before{border-left-color:var(--on-c)}
 .famanim{container-type:inline-size;margin:6px 0 12px 26px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .famanim iframe{display:block;width:100%;height:calc(49.6875cqw + 48px);border:0;opacity:0;transition:opacity .3s}
 .famanim.ready iframe{opacity:1}
@@ -849,7 +851,7 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
 function buildCapFams(){
   D.cats.forEach(function(c){var el=document.querySelector("#capfam-"+c.id+">div"),h="";if(!el)return;
     c.families.forEach(function(f){var io=FAM_IO[f.id]||["",""],a=!!ANIM[f.id],tag=a?'button':'div';
-      h+='<'+tag+(a?' type="button" aria-expanded="false" data-fam="'+f.id+'"':'')+' class="famrow"><span class="fam-no">Family '+ROMAN[f.id]+'</span><b>'+esc(f.name)+(a?'<span class="fam-play" aria-hidden="true"></span>':'')+'</b><span class="fam-in">'+esc(io[0])+'</span> <span class="fam-to"><i>→</i><span class="fam-out">'+esc(io[1])+'</span></span>'+(a?'<span class="vh">. Play how it works.</span>':'')+'</'+tag+'>'});
+      h+='<'+tag+(a?' type="button" aria-expanded="false" data-fam="'+f.id+'"':'')+' class="famrow"><span class="fam-no"><span class="fam-play'+(a?'':' none')+'" aria-hidden="true"></span>Family '+ROMAN[f.id]+'</span><b>'+esc(f.name)+'</b><span class="fam-in">'+esc(io[0])+'</span> <span class="fam-to"><i>→</i><span class="fam-out">'+esc(io[1])+'</span></span>'+(a?'<span class="vh">. Play how it works.</span>':'')+'</'+tag+'>'});
     el.innerHTML=h+'<span class="fam-end" aria-hidden="true"></span>'});
 }
 // one animation open at a time, right under its family's row; f=0 closes it (removing the frame stops it)
