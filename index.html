@@ -172,15 +172,32 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .capitem.open .capfams{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.3,.7,.2,1)}
 .capfams>div{min-height:0;overflow:hidden}
 .famrow{display:grid;grid-template-columns:calc(var(--n) + var(--gap)) auto minmax(0,1fr) 1.9em calc(var(--out) + var(--gap) + 30px);align-items:baseline;
-  font-size:14.5px;padding:7px 2px 7px 26px}                      /* the last two columns sit exactly under the capability's arrow and output */
-.famrow:first-child{padding-top:2px}.famrow:last-child{padding-bottom:clamp(20px,2vw,26px)}
+  font-size:14.5px;padding:7px 2px 7px 26px;width:100%;margin:0;border:0;border-radius:8px;background:none;font-family:inherit;line-height:inherit;color:inherit;text-align:left}
+                                                                   /* the last two columns sit exactly under the capability's arrow and output */
+.famrow:first-child{padding-top:2px}
+.fam-end{display:block;height:clamp(13px,1.3vw,19px)}             /* the space under the last family, inside the folding panel */
+/* A family row with an animation is a button: it plays "how this family works" right under it, one family at a time.
+   The section is always dark, so the animation is too, whatever the page theme. */
+button.famrow{cursor:pointer;transition:background .2s}
+.fam-play{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:10px;vertical-align:-3px;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--c) 60%,transparent);transition:background .2s}
+.fam-play::before{content:"";margin-left:2px;border-left:6px solid var(--c);border-block:4px solid transparent;transition:border-color .2s}
+@media (hover:hover){button.famrow:hover{background:rgba(255,255,255,.04)}button.famrow:hover .fam-play{background:color-mix(in srgb,var(--c) 22%,transparent)}}
+button.famrow:focus-visible{background:rgba(255,255,255,.04);outline:2px solid var(--c);outline-offset:-2px}
+.famrow[aria-expanded="true"]{background:rgba(255,255,255,.06)}
+.famrow[aria-expanded="true"] .fam-play{background:var(--c)}
+.famrow[aria-expanded="true"] .fam-play::before{border-left-color:var(--on-c)}
+.famanim{container-type:inline-size;margin:6px 0 12px 26px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.famanim iframe{display:block;width:100%;height:calc(49.6875cqw + 48px);border:0;opacity:0;transition:opacity .3s}
+.famanim.ready iframe{opacity:1}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fam-no{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:color-mix(in srgb,var(--c) 82%,var(--ink))}
 .famrow>b{font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap}
 .fam-in{color:var(--muted);text-align:right;padding-left:20px;text-wrap:balance}
 .fam-to{display:contents}                                          /* the arrow and the output: two grid cells here, one unbroken unit when stacked */
 .famrow i{font-style:normal;color:var(--faint);text-align:center}
 .fam-out{color:var(--ink);font-weight:600}
-@media (prefers-reduced-motion:reduce){.capfams,.capitem.open .capfams,.cap-go{transition:none}}
+@media (prefers-reduced-motion:reduce){.capfams,.capitem.open .capfams,.cap-go,.famanim iframe{transition:none}}
 @media (max-width:1180px){.capitem{--n:200px}}
 @media (max-width:1060px){.capitem{--n:164px}}
 @media (max-width:1000px){
@@ -189,7 +206,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
   .cap-what,.cap-flow{grid-column:1/-1}
   .cap-flow{display:block;white-space:normal;margin-top:2px}.cap-flow i{margin:0 6px}
   .famrow{display:block;padding:9px 12px 9px 20px;line-height:1.5}
-  .fam-no,.famrow>b{display:block}.famrow>b{white-space:normal;margin:2px 0 3px}.fam-in{padding-left:0}.fam-to{display:inline;white-space:nowrap}.famrow i{margin-right:6px}
+  .fam-no,.famrow>b{display:block}.famrow>b{white-space:normal;margin:2px 0 3px}.famanim{margin-left:12px}.fam-in{padding-left:0}.fam-to{display:inline;white-space:nowrap}.famrow i{margin-right:6px}
 }
 .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:clamp(8px,1.8vh,20px)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line-strong);color:var(--ink);background:var(--card);transition:background .2s,border-color .2s,transform .2s}
@@ -261,9 +278,6 @@ section.block.alt{background:var(--sheet);border-block:1px solid var(--line)}
 .xlegend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
 .xlegend span{display:inline-flex;align-items:center;gap:7px}
 .xlegend i{width:11px;height:11px;border-radius:3px;background:var(--s);flex:none}
-.xanim{container-type:inline-size;border-block:1px solid var(--line)}
-.xanim iframe,.xanim .soon{display:block;width:100%;height:calc(49.6875cqw + 48px);border:0}
-.xanim .soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--sheet) 0 14px,var(--card) 14px 28px);font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .xrows{padding:4px 14px 12px}
 .xr{display:grid;grid-template-columns:30px minmax(0,270px) minmax(0,1fr) 62px;gap:14px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}
 .xr:hover{background:var(--hover)}
@@ -831,20 +845,35 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
   routeHash();
 }).catch(function(){document.getElementById("xpanel").innerHTML='<p class="empty">The score data could not be loaded. Reload the page to try again.</p>'});
 
-/* ---------- capabilities (in the overview): a row unfolds its three task families ---------- */
+/* ---------- capabilities (in the overview): a row unfolds its three task families; a family plays its animation ---------- */
 function buildCapFams(){
   D.cats.forEach(function(c){var el=document.querySelector("#capfam-"+c.id+">div"),h="";if(!el)return;
-    c.families.forEach(function(f){var io=FAM_IO[f.id]||["",""];
-      h+='<div class="famrow"><span class="fam-no">Family '+ROMAN[f.id]+'</span><b>'+esc(f.name)+'</b><span class="fam-in">'+esc(io[0])+'</span> <span class="fam-to"><i>→</i><span class="fam-out">'+esc(io[1])+'</span></span></div>'});
-    el.innerHTML=h});
+    c.families.forEach(function(f){var io=FAM_IO[f.id]||["",""],a=!!ANIM[f.id],tag=a?'button':'div';
+      h+='<'+tag+(a?' type="button" aria-expanded="false" data-fam="'+f.id+'"':'')+' class="famrow"><span class="fam-no">Family '+ROMAN[f.id]+'</span><b>'+esc(f.name)+(a?'<span class="fam-play" aria-hidden="true"></span>':'')+'</b><span class="fam-in">'+esc(io[0])+'</span> <span class="fam-to"><i>→</i><span class="fam-out">'+esc(io[1])+'</span></span>'+(a?'<span class="vh">. Play how it works.</span>':'')+'</'+tag+'>'});
+    el.innerHTML=h+'<span class="fam-end" aria-hidden="true"></span>'});
 }
-document.getElementById("caplist").addEventListener("click",function(e){var b=e.target.closest(".caprow");if(!b)return;
-  var it=b.closest(".capitem"),open=!it.classList.contains("open");it.classList.toggle("open",open);b.setAttribute("aria-expanded",open)});
+// one animation open at a time, right under its family's row; f=0 closes it (removing the frame stops it)
+var FA={open:0};
+function famAnim(f){
+  var old=document.getElementById("famanim");if(old)old.remove();
+  document.querySelectorAll('.famrow[aria-expanded="true"]').forEach(function(b){b.setAttribute("aria-expanded","false")});
+  FA.open=f;var row=f&&document.querySelector('.famrow[data-fam="'+f+'"]');if(!row)return;
+  var box=document.createElement("div");box.className="famanim";box.id="famanim";
+  box.innerHTML='<iframe src="'+ANIM[f]+'#embed" title="How '+esc(FAMS[f].name)+' works: input, development, submission and evaluation" scrolling="no"></iframe>';
+  var fr=box.firstChild;
+  fr.addEventListener("load",function(){try{fr.contentDocument.documentElement.dataset.theme="dark"}catch(e){}box.classList.add("ready")});
+  row.after(box);row.setAttribute("aria-expanded","true");row.setAttribute("aria-controls","famanim");
+}
+document.getElementById("caplist").addEventListener("click",function(e){
+  var r=e.target.closest("button.famrow");if(r){var f=+r.dataset.fam;famAnim(FA.open===f?0:f);return}
+  var b=e.target.closest(".caprow");if(!b)return;
+  var it=b.closest(".capitem"),open=!it.classList.contains("open");it.classList.toggle("open",open);b.setAttribute("aria-expanded",open);
+  if(!open&&it.querySelector("#famanim"))setTimeout(function(){if(!it.classList.contains("open")&&it.querySelector("#famanim"))famAnim(0)},360)});
 
 /* ---------- leaderboard ---------- */
 // One selection at a time: "all" (overall), "C1".."C4" (a category) or "1".."12" (a task family).
 // Overall: each bar is the mean of four, drawn as its four category parts. Category: the mean of three families, drawn as its three parts.
-// Family: one bar, below the family's animation.
+// Family: one bar. (The family's animation plays in the overview, under its row.)
 var LB={dir:-1,open:"all"},XS={sel:"all"};
 function visibleAgents(){return D.agents.filter(function(a){return LB.open==="all"||(LB.open==="open")===a.open})}
 function keyVal(a,k){if(k==="mean")return a.mean;if(k[0]==="C")return a.cat[k];return a.fam[k]}
@@ -853,7 +882,7 @@ function ranked(list,k){
   var prev=null,rank=0;s.forEach(function(a,i){var v=keyVal(a,k).toFixed(2);if(v!==prev){rank=i+1;prev=v}a._rank=rank});
   return s;
 }
-var ANIM={1:"anim/d1/index.html",2:"anim/d2/index.html",3:"anim/d3/index.html",4:"anim/d4/index.html",5:"anim/d5/index.html",6:"anim/d6/index.html",7:"anim/d7/index.html",8:"anim/d8/index.html",9:"anim/d9/index.html",10:"anim/d10/index.html",11:"anim/d11/index.html",12:"anim/d12/index.html"};          // task families whose animation exists; the others show a placeholder
+var ANIM={1:"anim/d1/index.html",2:"anim/d2/index.html",3:"anim/d3/index.html",4:"anim/d4/index.html",5:"anim/d5/index.html",6:"anim/d6/index.html",7:"anim/d7/index.html",8:"anim/d8/index.html",9:"anim/d9/index.html",10:"anim/d10/index.html",11:"anim/d11/index.html",12:"anim/d12/index.html"};          // task families whose animation exists (played in the overview); the others are plain rows
 // three steps of a category colour for its three families: the full colour, then two steps toward the surface (amounts and label inks are theme tokens)
 function famShade(f){var c=CAT_COLOR[CAT_OF(f)],i=(f-1)%3;return{s:i?"color-mix(in srgb,"+c+" var(--sh"+i+"),var(--tint))":c,t:"var(--on-"+(i?"t"+i:"c")+")"}}
 function buildX(){
@@ -881,8 +910,6 @@ function renderX(){
   var n=parts.length,list=ranked(visibleAgents(),isAll?"mean":k),el=document.getElementById("xpanel");
   var h='<div class="xhead"><div><div class="k">'+(isAll?"All 60 tasks":isCat?CAT_Q[k]:cat.name+" · Family "+ROMAN[f])+'</div><h3>'+(isAll?"Overall":isCat?cat.name:FAMS[f].name)+'</h3></div>'+
     (n>1?'<div class="xlegend">'+parts.map(function(p){return '<span><i style="--s:'+p.s+'"></i>'+p.name+'</span>'}).join("")+'</div>':'')+'</div>';
-  if(f)h+='<div class="xanim">'+(ANIM[f]?'<iframe src="'+ANIM[f]+'#embed" title="How '+esc(FAMS[f].name)+' works: input, development, submission and evaluation" loading="lazy" scrolling="no"></iframe>'
-    :'<div class="soon">Animation coming soon</div>')+'</div>';
   h+='<div class="xrows">';
   list.forEach(function(a){
     var total=isAll?a.mean:isCat?a.cat[k]:a.fam[f],pm=isCat?a.catpm[k]:f?a.fampm[f]:null;
@@ -1176,12 +1203,12 @@ window.addEventListener("hashchange",routeHash);
 
 /* ---------- theme ---------- */
 // The page <head> has already set data-theme. The button flips it and remembers the choice; without a saved choice the page follows the system.
-// The family animation is a same-origin frame with the same tokens: it reads the theme when it loads and is told when the theme changes.
+// The family animations play in the overview, which is always dark, so they are set to dark when they load and ignore the theme.
 (function(){
   var root=document.documentElement,btn=document.getElementById("theme");
   function apply(t){root.dataset.theme=t;
     var lbl="Switch to the "+(t==="dark"?"light":"dark")+" theme";btn.setAttribute("aria-label",lbl);btn.title=lbl;
-    document.querySelectorAll(".xanim iframe").forEach(function(f){try{f.contentDocument.documentElement.dataset.theme=t}catch(e){}})}
+}
   apply(root.dataset.theme==="dark"?"dark":"light");
   btn.addEventListener("click",function(){var t=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("caesr-theme",t)}catch(e){}apply(t)});
   var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
