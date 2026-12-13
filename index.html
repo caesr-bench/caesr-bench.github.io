@@ -100,7 +100,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 /* One full screen: the name, what it stands for, who made it and where to go. It lies directly on the wall of target scenes,
    which is dimmed to ink and darkest behind the type. The header floats over it (the negative margin is the header's height). */
 .hero{position:relative;overflow:hidden;isolation:isolate;background:var(--bg);margin-top:-59px;display:grid;
-  min-height:100vh;min-height:100svh;--th:clamp(84px,max(9vw,11vh),170px);--vx:66%;--vy:60%;--v0:.54}
+  min-height:100vh;min-height:100svh;--th:clamp(84px,max(9vw,11vh),170px);--vx:56%;--vy:52%;--v0:.54}
 /* the veil over the wall: under the header, into the next section, behind the type, and a base dimming everywhere */
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
   linear-gradient(180deg,rgba(14,18,24,.86) 0,rgba(14,18,24,0) 22%),
@@ -108,21 +108,21 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
   radial-gradient(ellipse var(--vx) var(--vy) at 50% 50%,rgba(14,18,24,.94) 0,rgba(14,18,24,.88) 45%,rgba(14,18,24,0) 100%),
   rgba(14,18,24,var(--v0))}
 @media (max-width:700px){.hero{--vx:135%;--vy:58%;--v0:.6}}
-.hero-inner{position:relative;width:100%;max-width:none;display:grid;gap:clamp(10px,1.9vh,20px);justify-items:center;align-content:center;text-align:center;
+.hero-inner{position:relative;width:100%;max-width:none;display:grid;gap:clamp(8px,1.45vh,15px);justify-items:center;align-content:center;text-align:center;
   padding-block:calc(59px + clamp(16px,4vh,48px)) clamp(76px,12vh,120px)}
-.wordmark{font-weight:700;font-size:clamp(46px,12.6vw,210px);font-size:clamp(46px,min(12.6vw,21vh),320px);letter-spacing:-.055em;line-height:.9;white-space:nowrap;color:#FFFFFF;
+.wordmark{font-weight:700;font-size:clamp(36px,9.45vw,158px);font-size:clamp(36px,min(9.45vw,15.75vh),240px);letter-spacing:-.055em;line-height:.9;white-space:nowrap;color:#FFFFFF;
   text-shadow:0 2px 40px rgba(14,18,24,.6)}
 .wordmark .b{font-weight:300;letter-spacing:-.045em;color:rgba(255,255,255,.66)}
-.expand{font-family:var(--f-display);font-weight:500;font-size:clamp(18px,2.45vw,36px);font-size:clamp(18px,min(2.45vw,4.2vh),54px);line-height:1.25;color:var(--ink);letter-spacing:-.02em;margin-top:clamp(2px,.8vh,10px)}
+.expand{font-family:var(--f-display);font-weight:500;font-size:clamp(16.5px,1.84vw,27px);font-size:clamp(16.5px,min(1.84vw,3.15vh),40px);line-height:1.25;color:var(--ink);letter-spacing:-.02em;margin-top:clamp(2px,.6vh,8px);text-wrap:balance}
 @media (min-width:760px){.expand{white-space:nowrap}}
 .expand b{color:var(--c1);font-weight:700}
-.authors{display:grid;gap:10px;margin-top:clamp(8px,2.2vh,26px);justify-items:center}
-.authors .names{display:flex;flex-wrap:wrap;justify-content:center;gap:.28em 1.25em;max-width:38em;font-size:clamp(16.5px,1.5vw,21px);font-size:clamp(16.5px,min(1.5vw,2.5vh),30px);color:var(--ink);font-weight:600}
-.authors .affs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;font-size:clamp(14px,1.2vw,16.5px);font-size:clamp(14px,min(1.2vw,2vh),23px);color:var(--muted)}
+.authors{display:grid;gap:8px;margin-top:clamp(6px,1.7vh,20px);justify-items:center}
+.authors .names{display:flex;flex-wrap:wrap;justify-content:center;gap:.28em 1.25em;max-width:38em;font-size:clamp(15.5px,1.15vw,17px);font-size:clamp(15.5px,min(1.15vw,1.9vh),23px);color:var(--ink);font-weight:600}
+.authors .affs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;font-size:clamp(13.5px,.92vw,14px);font-size:clamp(13.5px,min(.92vw,1.5vh),17.5px);color:var(--muted)}
 .authors .names a{text-decoration:none;color:inherit;background-size:100% 1.5px;background-repeat:no-repeat;background-position:0 100%;transition:color .15s}
 .authors .names a:hover,.authors .names a:focus-visible{color:var(--c1);background-image:linear-gradient(var(--c1),var(--c1))}
 .authors sup{font-size:.68em;color:var(--muted);font-weight:500;margin-left:1px}
-.say{font-family:var(--f-mono);font-size:13px;font-size:clamp(12.5px,min(.9vw,1.5vh),18px);color:var(--muted)}
+.say{font-family:var(--f-mono);font-size:12px;font-size:clamp(12px,min(.72vw,1.2vh),14px);color:var(--muted)}
 /* the title page arrives once, top to bottom */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .hero-inner>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
@@ -134,7 +134,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 @keyframes bob{0%,100%{transform:none}50%{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){.hero-inner>*,.cue{animation:none}}
 @media (max-height:520px){.cue{display:none}.hero-inner{padding-bottom:28px}}
-@media (max-width:700px){.wordmark{font-size:clamp(46px,14.4vw,100px);font-size:clamp(46px,min(14.4vw,21vh),100px)}}
+@media (max-width:700px){.wordmark{font-size:clamp(36px,10.8vw,75px);font-size:clamp(36px,min(10.8vw,15.75vh),75px)}}
 
 /* ---------- the question and the four capabilities ---------- */
 .intro{background:var(--bg);padding-block:clamp(48px,7vw,96px) clamp(48px,6vw,84px);text-align:center}
@@ -167,7 +167,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
   .cap-what,.cap-flow{grid-column:1/-1}
   .cap-flow{display:block;white-space:normal;margin-top:2px}.cap-flow i{margin:0 6px}
 }
-.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:clamp(10px,2.4vh,26px)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:clamp(8px,1.8vh,20px)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line-strong);color:var(--ink);background:var(--card);transition:background .2s,border-color .2s,transform .2s}
 .btn:hover{border-color:var(--ink);transform:translateY(-1px)}
 .btn.primary{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
@@ -176,7 +176,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .hero .btn:not(.primary){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
 .hero .btn:not(.primary):hover{border-color:rgba(255,255,255,.55)}
 .hero .btn.ghost,.hero .btn.ghost:hover{background:rgba(255,255,255,.04);border-color:transparent}
-.hero .btn{font-size:clamp(15px,min(1.05vw,1.8vh),20px);padding:.72em 1.2em}
+.hero .btn{font-size:clamp(13.5px,min(.8vw,1.35vh),15.5px);padding:.72em 1.2em}
 .btn.ghost:hover{transform:none;border-color:transparent}
 .btn.ghost small{font-weight:400;font-size:12px}
 @media (max-width:560px){.cta{gap:8px}.cta .btn{font-size:14px;padding:9px 14px}}
