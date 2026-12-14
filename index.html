@@ -80,7 +80,7 @@ p{margin:0}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(14,18,24,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:background .3s,border-color .3s}
 .js header.top:not(.solid){background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}   /* at the top of the page it floats over the title page */
 header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
-.brand{font-family:var(--f-display);font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand{flex:none;font-family:var(--f-display);font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .brand img{width:28px;height:28px;display:block}
 .brand span{font-weight:300;color:var(--muted)}
 .nav{display:flex;gap:2px;margin-left:auto}
@@ -91,10 +91,12 @@ header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
 .theme svg{width:16px;height:16px;display:block}
 .theme .sun,:root[data-theme="dark"] .theme .moon{display:none}
 :root[data-theme="dark"] .theme .sun{display:block}
-@media (max-width:640px){header.top .wrap{gap:8px}.brand span{display:none}.nav a{padding:6px 8px;font-size:13px}.nav a[data-sec="overview"]{display:none}.theme{width:30px;height:30px;margin-left:0}}
-@media (max-width:480px){.nav a[data-sec="cite"]{display:none}}
-@media (max-width:430px){header.top .wrap{gap:6px}.brand{font-size:16px;gap:6px}.nav a{padding:6px 5px}}
-@media (max-width:380px){.brand{font-size:0;gap:0}}                          /* the narrowest phones: the logo alone */
+@media (max-width:760px){header.top .wrap{gap:8px}.brand span{display:none}.nav a{padding:6px 8px;font-size:13px}.nav a[data-sec="overview"]{display:none}.theme{width:30px;height:30px;margin-left:0}}
+@media (max-width:520px){.nav a[data-sec="cite"]{display:none}}
+@media (max-width:474px){header.top .wrap{gap:6px}.brand{font-size:16px;gap:6px}.nav a{padding:6px 5px}}
+@media (max-width:440px){.brand{font-size:0;gap:0}}                          /* phones: the logo alone */
+@media (max-width:381px){header.top .wrap{gap:4px}.nav a{padding:6px 3px;font-size:12.5px}}
+@media (max-width:356px){.nav a[data-sec="compare"]{display:none}}          /* the narrowest phones: three sections */
 
 /* ---------- title page ---------- */
 /* One full screen: the name, what it stands for, who made it and where to go. It lies directly on the wall of target scenes,
@@ -528,6 +530,100 @@ dialog.task::backdrop{background:rgba(8,10,14,.55);backdrop-filter:blur(6px)}
 .dlg-nav button{font:inherit;font-size:13px;background:none;border:1px solid var(--line-strong);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlg-nav button:hover{border-color:var(--c)}
 
+/* ---------- findings ---------- */
+/* One row per finding: its number and the finding itself. A row is a button that unfolds the evidence under it: the argument
+   in a few sentences with example tasks on the left, one chart on the right. The charts are HTML rows on a shared scale, so
+   they reflow without redrawing. A capability keeps its colour and also gets its own mark shape (circle, square, diamond,
+   triangle), because some of the category hues are too close to be told apart by colour alone. */
+.fnd-list{margin-top:30px;border-bottom:1px solid var(--line-strong);--no:34px;--g:clamp(12px,1.8vw,26px)}
+.fnd{border-top:1px solid var(--line-strong)}
+.fnd-h{font:inherit;letter-spacing:normal;text-wrap:wrap}
+.fnd-row{display:grid;grid-template-columns:var(--no) minmax(0,1fr) 18px;column-gap:var(--g);align-items:baseline;width:100%;margin:0;
+  padding:clamp(18px,2vw,26px) 12px clamp(18px,2vw,26px) 4px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.fnd-no{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;font-weight:500;color:var(--faint)}
+.fnd-t{font-family:var(--f-display);font-size:clamp(19.5px,2.05vw,26px);font-weight:600;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.fnd-go{width:16px;height:16px;display:block;align-self:center;color:var(--faint);transition:transform .3s,color .2s}
+.fnd.open .fnd-go{transform:rotate(180deg);color:var(--ink)}
+.fnd-row:focus-visible{background:var(--hover)}
+@media (hover:hover){.fnd-row:hover{background:var(--hover)}.fnd-row:hover .fnd-go{color:var(--ink)}}
+/* the panel opens by growing its one grid row from nothing, like the task families in the overview */
+.fnd-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.3,.7,.2,1),visibility 0s .4s}
+.fnd.open .fnd-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.3,.7,.2,1)}
+.fnd-panel>div{min-height:0;overflow:hidden}
+.fnd-body{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;
+  padding:4px 4px clamp(26px,3vw,40px) calc(var(--no) + var(--g) + 4px)}
+.fnd-body>.empty{grid-column:1/-1;padding:20px 0}
+.fnd-say{display:grid;gap:12px}
+.fnd-say p{font-size:16px;line-height:1.65;color:var(--ink-2)}
+.fnd-say b{color:var(--ink);font-weight:600}
+.fnd-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.fnd-ex h5{flex:1 0 100%;margin:0 0 1px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--faint)}
+.tk{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13.5px;line-height:1.3;padding:5px 11px 5px 8px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink-2);cursor:pointer;text-align:left;transition:border-color .15s}
+.tk:hover{border-color:var(--ink)}
+.tk b{font-family:var(--f-mono);font-size:12.5px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* a chart: a card of rows; every row has a label, a track on the chart's scale and (in most charts) one number */
+.fc{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px 14px}
+.fc-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;padding:0 6px 12px}
+.fc-top h4{margin:0;font-family:var(--f-display);font-size:17px;font-weight:600;letter-spacing:-.015em}
+.fc-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink-2)}
+.fc-leg span{display:inline-flex;align-items:center;gap:6px}
+.fc-leg .tick{width:2px;height:14px;margin:0 3px;border-radius:1px;background:var(--ink)}
+.fc-leg .sw{width:18px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--muted) 40%,var(--card))}
+.fr{--ring:var(--card);display:grid;grid-template-columns:minmax(0,var(--lw,190px)) minmax(0,1fr) var(--vw,44px);column-gap:16px;align-items:center;padding:0 6px;border-radius:6px}
+.fc.nov .fr{grid-template-columns:minmax(0,var(--lw,190px)) minmax(0,1fr)}
+.fr[tabindex]:hover,.fr[tabindex]:focus-visible{--ring:var(--hover);background:var(--hover)}
+.fl{font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr.hl .fl{color:var(--ink);font-weight:600}
+.fl .ffs{display:none}
+.ft{position:relative;height:var(--rh,28px);background:var(--grid)}
+.fv{font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);white-space:nowrap}
+.fhd{padding-bottom:5px;align-items:end;font-size:11.5px;color:var(--faint)}
+.fhd .ft{height:auto;background:none;display:flex;justify-content:space-between;gap:12px}
+.fhd .fv{font-family:var(--f-body);font-size:11.5px;color:var(--faint)}
+.fax .ft{height:22px;background:none}
+.fax .ft span{position:absolute;top:5px;transform:translateX(-50%);font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fax-t{font-size:12px;color:var(--faint);text-align:center}
+.fgh{display:flex;align-items:center;gap:8px;padding:11px 6px 3px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.fgh:first-of-type{padding-top:2px}
+.fgh i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.fc-note{font-size:12.5px;color:var(--faint);line-height:1.5;padding:10px 6px 0}
+/* marks: a capability's shape in its colour, ringed in the surface colour so overlapping marks stay apart */
+.mk{position:absolute;top:50%;left:var(--x);width:16px;height:16px;margin:-8px 0 0 -8px;display:block;flex:none;overflow:visible;fill:var(--c);stroke:var(--ring,var(--card));stroke-width:3;paint-order:stroke;stroke-linejoin:round}
+.fc-leg .mk,.tk .mk,.fm .mk{position:static;margin:0}
+.fd-link{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--line-strong)}
+.fb{position:absolute;top:50%;height:14px;margin-top:-7px;background:var(--c)}
+.fb.pos{left:50%;border-radius:0 4px 4px 0}
+.fb.neg{right:50%;border-radius:4px 0 0 4px}
+.fb.soft{background:color-mix(in srgb,var(--c) 40%,var(--card))}
+.fbv{position:absolute;top:50%;transform:translateY(-50%);padding:0 3px;background:var(--ring);font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}          /* on the surface colour, so no hairline runs through the number */
+.fm{position:absolute;top:50%;left:var(--x);width:24px;height:24px;margin:-12px 0 0 -12px;padding:4px;border:0;border-radius:50%;background:none;cursor:pointer;transform:translateY(var(--dy,0px))}
+.fm .mk{transition:transform .15s}
+.fm:hover,.fm:focus-visible{z-index:1}
+.fm:hover .mk,.fm:focus-visible .mk{transform:scale(1.4)}
+.fmean{position:absolute;top:4px;bottom:4px;left:var(--x);width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+/* one tooltip for all three charts; it repeats what a row or mark already says to assistive technology */
+.ftip{position:fixed;z-index:80;left:0;top:0;pointer-events:none;max-width:min(300px,calc(100vw - 16px));background:var(--ink);color:var(--on-ink);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.4;box-shadow:0 6px 20px rgba(8,10,14,.28);opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
+.ftip.on{opacity:1;visibility:visible;transition:opacity .12s}
+.ftip b{display:block;font-weight:600;font-size:13px;margin-bottom:3px}
+.ftip div{display:flex;justify-content:space-between;gap:18px}
+.ftip div span:first-child{opacity:.74}
+.ftip div span:last-child{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.ftip small{display:block;margin-top:4px;font-size:11.5px;opacity:.74}
+@media (prefers-reduced-motion:reduce){.fnd-panel,.fnd.open .fnd-panel,.fnd-go,.fm .mk,.ftip,.ftip.on{transition:none}}
+@media (max-width:1180px){.fnd-body{grid-template-columns:minmax(0,1fr)}.fnd-say{max-width:74ch}.fc{max-width:820px}}
+@media (max-width:760px){.fnd-body{padding-left:4px}}
+@media (max-width:640px){
+  .fnd-list{--no:26px}
+  .fnd-row{padding-right:4px}
+  .fc{padding:14px 8px 12px}
+  .fr,.fc.nov .fr{grid-template-columns:minmax(0,1fr) auto;padding-top:5px}        /* the label and the number on one line, the track under them */
+  .fr .ft{grid-column:1/-1;grid-row:2}
+  .fhd,.fax,.fax-t{padding-top:0}
+  .fax-t>div{grid-column:1/-1}
+  .fl{white-space:normal;line-height:1.3}
+  .fl .ffl{display:none}.fl .ffs{display:inline}
+}
+
 /* ---------- footer ---------- */
 footer{background:var(--bg);color:var(--muted);padding-block:56px 64px;border-top:1px solid var(--line)}
 footer .wrap>div{max-width:none}
@@ -573,6 +669,7 @@ img{max-width:100%}
       <a href="#leaderboard" data-sec="leaderboard">Leaderboard</a>
       <a href="#compare" data-sec="compare">Examples</a>
       <a href="#gallery" data-sec="gallery">Gallery</a>
+      <a href="#findings" data-sec="findings">Findings</a>
       <a href="#cite" data-sec="cite">Cite</a>
     </nav>
     <button type="button" class="theme" id="theme" aria-label="Switch theme">
@@ -744,6 +841,39 @@ img{max-width:100%}
     <div id="families"></div>
   </div>
 </section>
+
+<section class="block" id="findings">
+  <div class="wrap">
+    <h2 class="h2">Findings</h2>
+    <p class="lede"><strong>Where coding agents are strong, and where they are not.</strong> Three patterns in the scores of the 13 agents. Open one to see the evidence.</p>
+    <div class="fnd-list" id="fnd-list">
+      <div class="fnd">
+        <h3 class="fnd-h"><button type="button" class="fnd-row" aria-expanded="false" aria-controls="fnd-p1">
+          <span class="fnd-no">01</span>
+          <span class="fnd-t">Most agents rebuild a scene far better than they act in one.</span>
+          <svg class="fnd-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="fnd-panel" id="fnd-p1"><div><div class="fnd-body"><p class="empty">Loading scores…</p></div></div></div>
+      </div>
+      <div class="fnd">
+        <h3 class="fnd-h"><button type="button" class="fnd-row" aria-expanded="false" aria-controls="fnd-p2">
+          <span class="fnd-no">02</span>
+          <span class="fnd-t">Agents ranked side by side can have opposite strengths.</span>
+          <svg class="fnd-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="fnd-panel" id="fnd-p2"><div><div class="fnd-body"><p class="empty">Loading scores…</p></div></div></div>
+      </div>
+      <div class="fnd">
+        <h3 class="fnd-h"><button type="button" class="fnd-row" aria-expanded="false" aria-controls="fnd-p3">
+          <span class="fnd-no">03</span>
+          <span class="fnd-t">Soft materials and manipulation are weak spots in every category.</span>
+          <svg class="fnd-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button></h3>
+        <div class="fnd-panel" id="fnd-p3"><div><div class="fnd-body"><p class="empty">Loading scores…</p></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer id="cite" class="on-dark">
@@ -838,6 +968,7 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
   D.cats.forEach(function(c){c.families.forEach(function(f){f.cat=c.id;FAMS[f.id]=f})});
   D.tasks.forEach(function(t,i){t.i=i;t.cat=CAT_OF(t.fam)});
   buildCapFams();buildX();buildScatter();buildCompare();buildGallery();applyPin();
+  try{buildFindings()}catch(e){if(window.console)console.error(e)}          // the last section; a fault in it must not take the others down
   routeHash();
 }).catch(function(){document.getElementById("xpanel").innerHTML='<p class="empty">The score data could not be loaded. Reload the page to try again.</p>'});
 
@@ -1178,13 +1309,176 @@ function openTask(i){
   try{history.replaceState(null,"","#task-"+t.id.toLowerCase().replace(".","-"))}catch(e){}
 }
 function closeTask(){if(dlg.open)dlg.close()}
-dlg.addEventListener("close",function(){dlg.innerHTML="";cur=-1;try{history.replaceState(null,"","#gallery")}catch(e){}});
+dlg.addEventListener("close",function(){dlg.innerHTML="";cur=-1;try{history.replaceState(null,"","#"+FROM)}catch(e){}FROM="gallery"});          // back to the section the task was opened from
 dlg.addEventListener("click",function(e){if(e.target===dlg)closeTask()});
 document.addEventListener("keydown",function(e){if(!dlg.open||document.getElementById("zoom").open)return;
   if(e.key==="ArrowRight"&&e.target.tagName!=="VIDEO")openTask((cur+1)%60);
   if(e.key==="ArrowLeft"&&e.target.tagName!=="VIDEO")openTask((cur+59)%60);});
 function routeHash(){var m=location.hash.match(/^#task-d(\d+)-(\d)$/i);if(m&&D){var i=(+m[1]-1)*5+(+m[2]-1);if(D.tasks[i])openTask(i)}}
 window.addEventListener("hashchange",routeHash);
+
+/* ---------- findings ---------- */
+// Three patterns in the scores. The rows are in the page; each panel (the argument, example tasks and one chart) is built here
+// from data.json, so every number in a sentence comes from the same data as the chart beside it. A sentence that states a
+// pattern is written only while the data still shows that pattern.
+// One mark shape per capability, in its colour: circle, square, diamond, triangle.
+var MARK={C1:'<circle r="5"/>',C2:'<rect x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.2"/>',C3:'<path d="M0-6.5 6.5 0 0 6.5-6.5 0z"/>',C4:'<path d="M0-6.1 6.5 5H-6.5z"/>'};
+var NUMW=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen"];
+var ORDW=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth","thirteenth"];
+var TIPS=[],FROM="gallery";
+function f1(x){return (Math.round(x*10+1e-6)/10).toFixed(1)}          // 34.35 is stored a hair below itself; it still reads 34.4
+function nw(n){return NUMW[n]||String(n)}
+function ow(n){return ORDW[n]||n+"th"}
+function capit(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function sgn(v){return (v<0?"−":"+")+f1(Math.abs(v))}
+function avg(xs,fn){return xs.reduce(function(s,x){return s+fn(x)},0)/xs.length}
+function mk(c,x){return '<svg class="mk" viewBox="-8 -8 16 16" aria-hidden="true" style="--c:'+CAT_COLOR[c]+(x==null?'':';--x:'+x.toFixed(2)+'%')+'">'+MARK[c]+'</svg>'}
+function tip(title,rows,foot){TIPS.push({t:title,r:rows,f:foot});return TIPS.length-1}
+function taskOf(id){var m=id.match(/^D(\d+)\.(\d)$/);return D.tasks[(+m[1]-1)*5+(+m[2]-1)]}
+function tk(t,val){return '<button type="button" class="tk" data-task="'+t.i+'">'+mk(t.cat)+esc(t.alias||t.title)+' <b>'+val+'</b></button>'}
+// the scale of a chart: hairlines at the ticks (a stronger one at zero when the scale runs both ways) and the tick labels under the plot
+function scale(lo,hi,ticks,fmt){
+  var P=function(v){return (v-lo)/(hi-lo)*100},zero=function(v){return v===0&&lo<0};
+  return{P:P,
+    bg:ticks.slice().sort(function(a,b){return zero(b)-zero(a)}).map(function(v){var c="var(--"+(zero(v)?"faint":"line")+")";
+      return "linear-gradient("+c+","+c+") "+P(v).toFixed(3)+"% 0/1px 100% no-repeat"}).join(","),
+    axis:function(title,val){var e=val?'<span></span>':'';
+      return '<div class="fr fax" aria-hidden="true"><span></span><div class="ft">'+ticks.map(function(v){return '<span style="left:'+P(v).toFixed(2)+'%">'+fmt(v)+'</span>'}).join("")+'</div>'+e+'</div>'+
+        '<div class="fr fax-t" aria-hidden="true"><span></span><div>'+title+'</div>'+e+'</div>'}};
+}
+function chart(o){
+  return '<div class="fc'+(o.nov?' nov':'')+'" style="--grid:'+o.S.bg+(o.lw?';--lw:'+o.lw+'px':'')+(o.rh?';--rh:'+o.rh+'px':'')+'">'+
+    '<div class="fc-top"><h4>'+o.title+'</h4>'+(o.legend?'<div class="fc-leg">'+o.legend+'</div>':'')+'</div>'+
+    (o.head||'')+o.rows+o.S.axis(o.axis,!o.nov)+(o.note?'<p class="fc-note">'+o.note+'</p>':'')+'</div>';
+}
+// 1 · Reconstruction against Control, agent by agent
+function fnd1(){
+  var ag=D.agents.slice().sort(function(a,b){return b.mean-a.mean}),N=ag.length,lead=ag[0],S=scale(0,100,[0,20,40,60,80,100],String);
+  var rows=ag.map(function(a){var r=a.cat.C1,c=a.cat.C3,g=r-c;
+    return '<div class="fr" tabindex="0" data-tip="'+tip(a.name,[["Reconstruction",f2(r)],["Control",f2(c)],["Gap",f2(Math.abs(g))]])+'" aria-label="'+esc(a.name)+': Reconstruction '+f2(r)+', Control '+f2(c)+'">'+
+      '<span class="fl">'+esc(a.name)+'</span><div class="ft"><i class="fd-link" style="left:'+Math.min(r,c).toFixed(2)+'%;width:'+Math.abs(g).toFixed(2)+'%"></i>'+mk("C1",r)+mk("C3",c)+'</div>'+
+      '<span class="fv">'+(g<0?"−":"")+f1(Math.abs(g))+'</span></div>'}).join("");
+  var c1=ag.map(function(a){return a.cat.C1}),c3=ag.map(function(a){return a.cat.C3}).sort(function(x,y){return y-x}),di=0;
+  for(var i=1;i<N-1;i++)if(c3[i]-c3[i+1]>c3[di]-c3[di+1])di=i;
+  var low=function(a,c){return D.tasks.filter(function(t){return t.cat===c&&t.by[a.id][1]<=10}).length};
+  var l3=ag.map(function(a){return low(a,"C3")}).filter(function(n){return n>0}),l1=Math.max.apply(null,ag.map(function(a){return low(a,"C1")}));
+  var say='<p>Both capabilities are within reach: '+esc(lead.name)+' scores <b>'+f1(lead.cat.C1)+'</b> in Reconstruction and <b>'+f1(lead.cat.C3)+'</b> in Control. Down the leaderboard the two come apart. '+
+    'Reconstruction declines step by step and never falls below <b>'+f1(Math.min.apply(null,c1))+'</b>. Control drops from <b>'+f1(c3[di])+'</b> to <b>'+f1(c3[di+1])+'</b> between its '+ow(di+1)+' and '+ow(di+2)+' best agent, and ends at <b>'+f1(c3[N-1])+'</b>.</p>';
+  if(l3.length)say+='<p>Control is scored by progress toward the goal, so a score of 10 or less means the agent got almost nowhere. '+capit(nw(l3.length))+' of the '+N+' agents score that low on <b>'+
+    Math.min.apply(null,l3)+' to '+Math.max.apply(null,l3)+'</b> of the 15 Control tasks'+(l3.length<N?'; the other '+nw(N-l3.length)+' never do':'')+'. In Reconstruction, '+
+    (l1?'no agent scores that low on more than '+nw(l1)+' task'+(l1>1?'s':''):'no agent ever scores that low')+'.</p>';
+  var ex=AG["gemini-4-argon"];
+  if(ex)say+='<div class="fnd-ex"><h5>Example · '+esc(ex.name)+'</h5>'+["D1.1","D7.3","D7.5","D8.1"].map(function(id){var t=taskOf(id);return tk(t,f1(t.by[ex.id][1]))}).join("")+'</div>';
+  return '<div class="fnd-say">'+say+'</div>'+chart({S:S,title:"Reconstruction and Control, agent by agent",
+    legend:'<span>'+mk("C1")+'Reconstruction</span><span>'+mk("C3")+'Control</span>',
+    head:'<div class="fr fhd" aria-hidden="true"><span></span><div class="ft"></div><span class="fv">Gap</span></div>',
+    rows:rows,axis:"Category score",note:"Agents in leaderboard order. Each score is the mean of 15 tasks, two runs each."});
+}
+// 2 · two neighbours on the leaderboard, family by family
+function fnd2(){
+  var A=AG["gpt-6.1-sol"],B=AG["claude-fable-5.2"];if(!A||!B)return null;
+  var N=D.agents.length,H=50,S=scale(-H,H,[-40,-20,0,20,40],function(v){return String(Math.abs(v))}),d={},rows="";
+  var rank=function(a){return D.agents.filter(function(x){return x.mean>a.mean}).length+1};
+  D.cats.forEach(function(c){
+    rows+='<div class="fgh" style="--c:'+CAT_COLOR[c.id]+'"><i></i>'+c.name+'</div>';
+    c.families.forEach(function(f){
+      var a=A.fam[f.id],b=B.fam[f.id],v=a-b,w=Math.abs(v)/(2*H)*100,soft=Math.abs(v)<A.fampm[f.id]+B.fampm[f.id],who=v<0?B:A;d[f.id]=v;
+      rows+='<div class="fr" tabindex="0" style="--c:'+CAT_COLOR[c.id]+'" data-tip="'+tip(f.name,[[A.name,f2(a)+" ±"+f2(A.fampm[f.id])],[B.name,f2(b)+" ±"+f2(B.fampm[f.id])]],soft?"The ranges of the two agents' runs overlap.":"")+
+        '" aria-label="'+esc(f.name)+': '+esc(who.name)+' ahead by '+f1(Math.abs(v))+'. '+esc(A.name)+' '+f2(a)+', '+esc(B.name)+' '+f2(b)+'">'+
+        '<span class="fl"><span class="ffl">'+f.name+'</span><span class="ffs">'+f.short+'</span></span>'+
+        '<div class="ft"><i class="fb '+(v<0?'neg':'pos')+(soft?' soft':'')+'" style="width:'+w.toFixed(2)+'%"></i><span class="fbv" style="'+(v<0?'right':'left')+':calc('+(50+w).toFixed(2)+'% + 3px)">'+f1(Math.abs(v))+'</span></div></div>'});
+  });
+  var fams=Object.keys(d).map(Number),up=fams.filter(function(f){return d[f]>0}).sort(function(x,y){return d[y]-d[x]}),dn=fams.filter(function(f){return d[f]<0}).sort(function(x,y){return d[x]-d[y]});
+  var say='<p>'+esc(A.name)+' and '+esc(B.name)+' rank '+ow(rank(A))+' and '+ow(rank(B))+' overall, at <b>'+f1(A.mean)+'</b> and <b>'+f1(B.mean)+'</b>, but their strengths point in opposite directions.</p>';
+  if(up.length>1)say+='<p>'+esc(A.name)+' is ahead in '+nw(up.length)+' of the 12 task families'+(up[0]===10&&up[1]===4?', by the widest margins where the physics has to be worked out from recorded videos':', most of all')+
+    ': <b>'+f1(d[up[0]])+'</b> points in '+FAMS[up[0]].name+' and <b>'+f1(d[up[1]])+'</b> in '+FAMS[up[1]].name+'.</p>';
+  if([7,8,9].every(function(f){return d[f]<0})){
+    var only=D.agents.filter(function(a){return a.cat.C3>a.cat.C4});
+    say+='<p>'+esc(B.name)+' is ahead in all three Control families, most clearly in '+FAMS[dn[0]].name+' (<b>'+f1(-d[dn[0]])+'</b> points)'+(dn[0]===7?', where the agent gets one live episode and no reset':'')+'.'+
+      (only.length===1&&only[0]===B?' It is the only one of the '+N+' agents that scores higher in Control than in Diagnosis.':'')+'</p>';
+  }
+  var td=D.tasks.map(function(t){return{t:t,v:t.by[A.id][1]-t.by[B.id][1]}}).sort(function(x,y){return y.v-x.v});
+  var pair=function(x,first,second){return tk(x.t,f1(x.t.by[first.id][1])+' vs '+f1(x.t.by[second.id][1]))};
+  say+='<div class="fnd-ex"><h5>'+esc(A.name)+' ahead</h5>'+td.slice(0,2).map(function(x){return pair(x,A,B)}).join("")+'</div>'+
+    '<div class="fnd-ex"><h5>'+esc(B.name)+' ahead</h5>'+td.slice(-2).reverse().map(function(x){return pair(x,B,A)}).join("")+'</div>';
+  return '<div class="fnd-say">'+say+'</div>'+chart({S:S,nov:1,lw:216,rh:24,title:esc(A.name)+" and "+esc(B.name)+", family by family",
+    legend:'<span><i class="sw"></i>The two agents’ run ranges overlap</span>',
+    head:'<div class="fr fhd" aria-hidden="true"><span></span><div class="ft"><span>← '+esc(B.name)+' ahead</span><span>'+esc(A.name)+' ahead →</span></div></div>',
+    rows:rows,axis:"Lead in family score, in points"});
+}
+// 3 · every task against the average of its own family, grouped by the paper's primary domains
+function fnd3(){
+  var N=D.agents.length,fm={},doms={},lo=0,hi=0;
+  D.tasks.forEach(function(t){t.m=avg(t.s,function(s){return s[1]});fm[t.fam]=(fm[t.fam]||0)+t.m/5});
+  D.tasks.forEach(function(t){t.res=t.m-fm[t.fam];(doms[t.domain]=doms[t.domain]||[]).push(t);lo=Math.min(lo,t.res);hi=Math.max(hi,t.res)});
+  lo=Math.floor((lo-3)/15)*15;hi=Math.ceil((hi+3)/15)*15;
+  var ticks=[];for(var v=lo;v<=hi;v+=15)ticks.push(v);
+  var S=scale(lo,hi,ticks,function(v){return v?sgn(v).replace(".0",""):"0"});
+  var GR={rigid:["Rigid objects and mechanical systems"],soft:["Soft and deformable mechanics","Materials and structural mechanics"],manip:["Robotic manipulation and assembly","Dexterous manipulation"]},HL={};
+  Object.keys(GR).forEach(function(g){GR[g].forEach(function(n){HL[n]=g})});
+  var list=Object.keys(doms).map(function(k){return{name:k,ts:doms[k],m:avg(doms[k],function(t){return t.res})}}).sort(function(a,b){return b.m-a.m});
+  var rows=list.map(function(dm){
+    var lane=[-1e9,-1e9,-1e9];          // marks closer than about a mark's width go to the lane above or below
+    var ms=dm.ts.slice().sort(function(a,b){return a.res-b.res}).map(function(t){
+      var l=0;while(l<2&&t.res-lane[l]<3.2)l++;lane[l]=t.res;
+      var cat=D.cats[+t.cat[1]-1].name,nm=t.alias||t.title;
+      return '<button type="button" class="fm" data-task="'+t.i+'" data-tip="'+tip(nm,[["Task average",f1(t.m)],["Family average",f1(fm[t.fam])],["Difference",sgn(t.res)]],cat+" · "+FAMS[t.fam].name)+
+        '" aria-label="'+esc(nm)+', '+cat+': '+f1(t.m)+', '+f1(Math.abs(t.res))+(t.res<0?' below':' above')+' its family average" style="--x:'+S.P(t.res).toFixed(2)+'%'+(l?';--dy:'+(l===1?-8:8)+'px':'')+'">'+mk(t.cat)+'</button>'}).join("");
+    return '<div class="fr'+(HL[dm.name]?' hl':'')+'"><span class="fl" title="'+esc(dm.name)+'">'+esc(dm.name)+'</span><div class="ft"><i class="fmean" style="--x:'+S.P(dm.m).toFixed(2)+'%"></i>'+ms+'</div><span class="fv">'+sgn(dm.m)+'</span></div>'}).join("");
+  var st={};Object.keys(GR).forEach(function(g){
+    var ts=D.tasks.filter(function(t){return HL[t.domain]===g}),per=D.agents.map(function(a){return avg(ts,function(t){return t.by[a.id][1]-a.fam[t.fam]})});
+    st[g]={n:ts.length,m:avg(ts,function(t){return t.res}),neg:ts.filter(function(t){return t.res<0}).length,lo:Math.min.apply(null,per),hi:Math.max.apply(null,per)}});
+  var R=st.rigid,So=st.soft,M=st.manip;
+  var say='<p>Each task family has five tasks from different domains, so a task can be compared with the other four of its family. Tasks on rigid objects and mechanical systems score <b>'+f1(R.m)+'</b> points above their family average. '+
+    'Tasks on soft, deformable or structural materials score <b>'+f1(-So.m)+'</b> below it ('+So.neg+' of '+So.n+' tasks), and manipulation tasks <b>'+f1(-M.m)+'</b> below ('+M.neg+' of '+M.n+').</p>';
+  if(R.lo>0&&So.hi<0&&M.hi<0){
+    var cats={};D.tasks.forEach(function(t){if(t.res<0&&(HL[t.domain]==="soft"||HL[t.domain]==="manip"))cats[t.cat]=1});
+    say+='<p>All '+N+' agents show the same split against their own family averages: rigid-object tasks are '+f1(R.lo)+' to '+f1(R.hi)+' points above, soft-material tasks '+f1(-So.hi)+' to '+f1(-So.lo)+' below, and manipulation tasks '+f1(-M.hi)+' to '+f1(-M.lo)+' below.'+
+      (Object.keys(cats).length===4?' The weak tasks come from all four categories.':'')+'</p>';
+  }
+  var hard=D.tasks.slice().sort(function(a,b){return a.s[0][1]-b.s[0][1]}).slice(0,4),known={"D6.1":1,"D6.2":1,"D3.4":1,"D5.5":1};
+  if(hard.every(function(t){return known[t.id]}))say+='<p>The four tasks with the lowest top score, counting all '+N+' agents, all involve deformable or flowing material.</p>';
+  say+='<div class="fnd-ex"><h5>Lowest top scores</h5>'+hard.map(function(t){return tk(t,f1(t.s[0][1]))}).join("")+'</div>';
+  return '<div class="fnd-say">'+say+'</div>'+chart({S:S,lw:252,rh:32,title:"Each task against its family average, by domain",
+    legend:D.cats.map(function(c){return '<span>'+mk(c.id)+c.name+'</span>'}).join("")+'<span><i class="tick"></i>Domain mean</span>',
+    head:'<div class="fr fhd" aria-hidden="true"><span></span><div class="ft"><span>← below the family average</span><span>above →</span></div><span class="fv">Mean</span></div>',
+    rows:rows,axis:"Points above or below the family average",
+    note:"Each mark is one task: the mean score of the "+N+" agents on it, minus the mean of the five tasks of its family. Domains hold "+Math.min.apply(null,list.map(function(x){return x.ts.length}))+" to "+Math.max.apply(null,list.map(function(x){return x.ts.length}))+" tasks, so read a short row with care. Select a mark to open its task."});
+}
+function buildFindings(){
+  D.tasks.forEach(function(t){t.by={};t.s.forEach(function(s){t.by[s[0]]=s})});
+  [fnd1,fnd2,fnd3].forEach(function(fn,i){
+    var el=document.querySelector("#fnd-p"+(i+1)+" .fnd-body"),h=null;if(!el)return;
+    try{h=fn()}catch(e){if(window.console)console.error(e)}
+    el.innerHTML=h||'<p class="empty">This finding could not be drawn from the current scores.</p>'});
+}
+(function(){
+  var list=document.getElementById("fnd-list"),box=null,at=null;if(!list)return;
+  function hide(){at=null;if(box)box.classList.remove("on")}
+  // the tooltip sits above its row or mark (below when there is no room); over a row it follows the pointer sideways
+  function show(el,px){
+    var d=TIPS[+el.dataset.tip];if(!d)return;
+    if(!box){box=document.createElement("div");box.className="ftip";box.setAttribute("aria-hidden","true");document.body.appendChild(box)}
+    if(at!==el){at=el;box.textContent="";
+      var b=document.createElement("b");b.textContent=d.t;box.appendChild(b);
+      d.r.forEach(function(r){var row=document.createElement("div"),k=document.createElement("span"),v=document.createElement("span");k.textContent=r[0];v.textContent=r[1];row.appendChild(k);row.appendChild(v);box.appendChild(row)});
+      if(d.f){var s=document.createElement("small");s.textContent=d.f;box.appendChild(s)}}
+    var r=el.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight,x=(px==null?r.left+r.width/2:px)-w/2,y=r.top-h-8;
+    x=Math.max(8,Math.min(x,document.documentElement.clientWidth-w-8));if(y<66)y=r.bottom+8;
+    box.style.transform="translate("+Math.round(x)+"px,"+Math.round(y)+"px)";box.classList.add("on");
+  }
+  list.addEventListener("pointerover",function(e){var el=e.target.closest("[data-tip]");if(el)show(el,el.classList.contains("fr")?e.clientX:null);else hide()});
+  list.addEventListener("pointermove",function(e){if(at&&e.pointerType==="mouse"&&at.classList.contains("fr"))show(at,e.clientX)});
+  list.addEventListener("pointerleave",hide);
+  list.addEventListener("focusin",function(e){var el=e.target.closest("[data-tip]");if(el&&el.matches(":focus-visible"))show(el,null)});
+  list.addEventListener("focusout",hide);
+  addEventListener("scroll",function(){if(at&&at===document.activeElement&&at.matches(":focus-visible"))show(at,null);else hide()},{passive:true});          // a focused row keeps its tooltip while the page scrolls it into view
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")hide()});
+  list.addEventListener("click",function(e){
+    var t=e.target.closest("[data-task]");if(t){hide();openTask(+t.dataset.task);FROM="findings";return}
+    var b=e.target.closest(".fnd-row");if(!b)return;
+    var it=b.closest(".fnd"),open=!it.classList.contains("open");it.classList.toggle("open",open);b.setAttribute("aria-expanded",open);hide()});
+})();
 
 /* ---------- overview video ---------- */
 (function(){
@@ -1209,7 +1503,7 @@ window.addEventListener("hashchange",routeHash);
 })();
 
 /* ---------- nav highlight + copy ---------- */
-var secs=["overview","leaderboard","compare","gallery","cite"].map(function(id){return document.getElementById(id)});
+var secs=["overview","leaderboard","compare","gallery","findings","cite"].map(function(id){return document.getElementById(id)});
 if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
   document.querySelectorAll(".nav a").forEach(function(a){a.setAttribute("aria-current",a.dataset.sec===e.target.id)})}})},{rootMargin:"-45% 0px -50% 0px"});
   secs.forEach(function(s){io.observe(s)});}
